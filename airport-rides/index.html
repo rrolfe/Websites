@@ -5,38 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Every Ride to the Airport: Roundtrip Cost Compare</title>
 <meta name="description" content="Compare the roundtrip cost of getting to the airport: Uber, Lyft, Waymo, taxi, driving and parking, transit, shuttles and a friend drop-off.">
-<meta name="theme-color" content="#0f1b2d">
+<meta name="theme-color" content="#11111F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0f1b2d;--muted:#5b6779;--line:#e3e7ee;--bg:#f6f7fa;--card:#fff;--win:#0a8f5b;--winbg:#e8f7f0;--accent:#ff5a36;--sky:#2b5bd7;--warn:#a15c00}
+:root{--ink:#11111F;--muted:#11111Fb3;--line:#11111F1f;--bg:#FFFFFF;--card:#FFFFFF;--win:#FF00BF;--winbg:#FF00BF14;--accent:#FF00BF;--sky:#11111F;--warn:#11111F}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.5}
 h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 a{color:var(--sky)}
-.hero{background:var(--ink);color:#fff;padding:44px 20px 120px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#ff5a3655,transparent 65%)}
+.hero{background:var(--ink);color:#FFFFFF;padding:44px 20px 120px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#FF00BF55,transparent 65%)}
 .wrap{max-width:1040px;margin:0 auto;position:relative;z-index:1}
-.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffb39f;margin-bottom:14px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#FF00BF;margin-bottom:14px}
 .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;max-width:760px}
 .hero h1 span{color:var(--accent)}
-.hero p{color:#c6cfdd;font-size:18px;max-width:640px;margin:16px 0 0}
+.hero p{color:#FFFFFFcc;font-size:18px;max-width:640px;margin:16px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{font-size:13px;padding:6px 12px;border:1px solid #ffffff2e;border-radius:99px;color:#e6ebf3}
-.panel{background:var(--card);border-radius:18px;box-shadow:0 18px 50px #0f1b2d1f;padding:26px;margin-top:-84px;position:relative;z-index:2}
+.chip{font-size:13px;padding:6px 12px;border:1px solid #FFFFFF2e;border-radius:99px;color:#FFFFFF}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 18px 50px #11111F1f;padding:26px;margin-top:-84px;position:relative;z-index:2}
 .form{display:grid;grid-template-columns:2fr 1.4fr .8fr .8fr;gap:16px;align-items:end}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
-input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
-input:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px #2b5bd722}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#FFFFFF;color:var(--ink);min-height:48px}
+input:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px #FF00BF22}
 .stepper{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;min-height:48px}
-.stepper button{border:0;background:#f1f3f7;width:44px;font-size:20px;cursor:pointer;color:var(--ink)}
+.stepper button{border:0;background:#11111F0d;width:44px;font-size:20px;cursor:pointer;color:var(--ink)}
 .stepper input{border:0;text-align:center;border-radius:0;padding:0;min-height:44px;-moz-appearance:textfield}
 .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
 .row2{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:18px}
 .toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
 .toggle input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
-.go{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 26px;font:600 16px Inter,sans-serif;cursor:pointer;min-height:48px}
+.go{margin-left:auto;background:var(--accent);color:#FFFFFF;border:0;border-radius:10px;padding:14px 26px;font:600 16px Inter,sans-serif;cursor:pointer;min-height:48px}
 .go:hover{filter:brightness(.95)}
 .go:disabled{opacity:.6;cursor:wait}
 .miles-note{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}
@@ -45,33 +45,33 @@ input:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3
 .manual{display:none;gap:10px;align-items:center;margin-top:8px;font-size:14px}
 .manual.show{display:flex}
 .manual input{width:110px;min-height:40px;padding:8px 10px}
-.err{color:#b42318}
+.err{color:#FF00BF}
 section.results{margin:34px 0 10px}
 .summary{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-bottom:22px}
 .stat{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
 .stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .stat .v{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;margin-top:4px;line-height:1.15}
 .stat .s{font-size:13px;color:var(--muted)}
-.stat.win{background:var(--winbg);border-color:#bfe8d4}
+.stat.win{background:var(--winbg);border-color:#FF00BF59}
 .stat.win .v{color:var(--win)}
 .list{display:flex;flex-direction:column;gap:10px}
 .opt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:center}
 .opt.best{border-color:var(--win);box-shadow:0 0 0 1px var(--win) inset}
-.opt.na{opacity:.62;background:#fbfbfc}
+.opt.na{opacity:.62;background:#FFFFFF}
 .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;grid-row:span 2}
 .opt h3{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{font-family:Inter,sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--winbg);color:var(--win)}
-.badge.gray{background:#eef0f4;color:var(--muted)}
-.badge.warn{background:#fff3e0;color:var(--warn)}
+.badge.gray{background:#11111F14;color:var(--muted)}
+.badge.warn{background:#FF00BF14;color:var(--warn)}
 .price{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;text-align:right;white-space:nowrap}
 .price small{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--muted)}
-.bar{grid-column:2/4;height:8px;background:#eef0f4;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar{grid-column:2/4;height:8px;background:#11111F14;border-radius:99px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;border-radius:99px}
 .detail{grid-column:2/4;font-size:13px;color:var(--muted)}
 .detail b{color:var(--ink);font-weight:600}
 .legend{font-size:13px;color:var(--muted);margin:14px 0 0}
-.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--card);border-radius:14px;border:1px dashed #cfd6e1}
-.insight{background:#fff8f5;border:1px solid #ffd8cc;border-radius:14px;padding:18px 20px;margin:22px 0 0}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--card);border-radius:14px;border:1px dashed #11111F33}
+.insight{background:#FF00BF0d;border:1px solid #FF00BF40;border-radius:14px;padding:18px 20px;margin:22px 0 0}
 .insight h3{font-size:17px;margin-bottom:6px}
 .insight ul{margin:6px 0 0;padding-left:20px}
 .insight li{margin:4px 0}
@@ -247,21 +247,21 @@ function compute(t){
   const out = [];
   const one = u => u * surge;
 
-  out.push({k:'uber',name:'Uber',sub:ppl>4?'UberXL':'UberX',ico:'🚗',col:'#111',
+  out.push({k:'uber',name:'Uber',sub:ppl>4?'UberXL':'UberX',ico:'🚗',col:'#11111F',
     total: one(uberOne)*2*tipF + 0,
     detail:`2 rides × ~${money(one(uberOne))}${tip?' + tip':''}${hol?' · holiday surge included':''}`});
   const lyftOne = uberOne*0.94;
-  out.push({k:'lyft',name:'Lyft',sub:ppl>4?'Lyft XL':'Standard',ico:'🚙',col:'#ff00bf',
+  out.push({k:'lyft',name:'Lyft',sub:ppl>4?'Lyft XL':'Standard',ico:'🚙',col:'#FF00BF',
     total: one(lyftOne)*2*tipF,
     detail:`2 rides × ~${money(one(lyftOne))}${tip?' + tip':''}${hol?' · holiday surge included':''}`});
 
   if (a.waymo && ppl <= 4){
     const w = uberOne*1.15;
-    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#00a3a1',total: one(w)*2,
+    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#11111F',total: one(w)*2,
       badge: a.waymo.s==='limited' ? ['Limited access','warn'] : null,
       detail:`2 rides × ~${money(one(w))} · no tip needed · ${a.waymo.note}`});
   } else {
-    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#00a3a1',na:true,
+    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#11111F',na:true,
       detail: a.waymo ? 'Waymo cars seat up to 4 riders. Split into two rides or pick another option.' : (a.wnote || `Waymo doesn't serve ${a.c} yet.`)});
   }
 
@@ -270,25 +270,25 @@ function compute(t){
   if (a.jfk && t.origin && inManhattan(t.origin)){ taxiOne = 70 + 0.5 + 1 + 2.5 + 0.75 + 7; taxiNote = '$70 flat fare each way + surcharges and tolls'; }
   else { const [f,pm,pw,fee] = a.taxi; taxiOne = f + pm*mi + pw*(min*0.3) + fee; taxiNote = 'Metered fare + airport fees, both ways'; }
   const cabs = ppl > 5 ? 2 : 1;
-  out.push({k:'taxi',name:'Taxi',sub:cabs>1?'2 cabs':'Metered',ico:'🚕',col:'#f5b800',total: taxiOne*2*cabs*tipF,
+  out.push({k:'taxi',name:'Taxi',sub:cabs>1?'2 cabs':'Metered',ico:'🚕',col:'#11111F',total: taxiOne*2*cabs*tipF,
     detail:`${cabs>1?'2 cabs × ':''}2 rides × ~${money(taxiOne)}${tip?' + tip':''} · ${taxiNote}${hol?' · meters don’t surge':''}`});
 
   // Drive & park
   const rate = full ? IRS : GAS; const drive = mi*2*rate, park = a.park*days;
-  out.push({k:'park',name:'Drive & park',sub:'Economy lot',ico:'🅿️',col:'#2b5bd7',total: drive + park,
+  out.push({k:'park',name:'Drive & park',sub:'Economy lot',ico:'🅿️',col:'#11111F',total: drive + park,
     detail:`${money(park)} parking (${days} day${days>1?'s':''} × $${a.park}) + ${money(drive)} for ${Math.round(mi*2)} miles at ${full?'72.5¢ (IRS)':'17¢ (gas)'}`});
 
   // Friend
-  out.push({k:'friend',name:'Friend drop-off',sub:'They drive both ways',ico:'🤝',col:'#7a5af8',total: mi*4*GAS,
+  out.push({k:'friend',name:'Friend drop-off',sub:'They drive both ways',ico:'🤝',col:'#11111F',total: mi*4*GAS,
     detail:`Gas for 4 legs (${Math.round(mi*4)} mi) · plus one favor owed`});
 
   // Transit
-  out.push({k:'transit',name:'Public transit',sub:a.transit[0],ico:'🚆',col:'#0a8f5b',total: a.transit[1]*ppl,
+  out.push({k:'transit',name:'Public transit',sub:a.transit[0],ico:'🚆',col:'#FF00BF',total: a.transit[1]*ppl,
     badge:['If it reaches you','gray'],
     detail:`${ppl} × $${a.transit[1].toFixed(2)} roundtrip · standard fare, no surge${mi>25?' · long trip from your address, may need extra connections':''}`});
 
   if (a.shuttle){
-    out.push({k:'shuttle',name:'Lyft Shuttle',sub:'Flat rate',ico:'🚐',col:'#ff00bf',total: a.shuttle*2*ppl,
+    out.push({k:'shuttle',name:'Lyft Shuttle',sub:'Flat rate',ico:'🚐',col:'#FF00BF',total: a.shuttle*2*ppl,
       badge:['Select cities','gray'],
       detail:`${ppl} × $${a.shuttle} each way · flat price, fixed stops`});
   }
@@ -341,10 +341,10 @@ function render(t){
 function card(o, max, isBest){
   const badge = isBest ? '<span class="badge">Cheapest</span>' : (o.badge ? `<span class="badge ${o.badge[1]}">${o.badge[0]}</span>` : '');
   return `<div class="opt ${isBest?'best':''} ${o.na?'na':''}">
-    <div class="ico" style="background:${o.col}14">${o.ico}</div>
+    <div class="ico" style="background:${isBest?'#FF00BF1f':'#11111F0d'}">${o.ico}</div>
     <h3>${o.name} <span style="font:500 13px Inter,sans-serif;color:var(--muted)">${o.sub}</span> ${o.na?'<span class="badge gray">Not available</span>':badge}</h3>
     <div class="price">${o.na?'—':money(o.total)}<small>${o.na?'':'roundtrip'}</small></div>
-    ${o.na?'':`<div class="bar"><i style="width:${Math.max(3,o.total/max*100)}%;background:${o.col}"></i></div>`}
+    ${o.na?'':`<div class="bar"><i style="width:${Math.max(3,o.total/max*100)}%;background:${isBest?'#FF00BF':'#11111F'}"></i></div>`}
     <div class="detail">${o.detail}</div>
   </div>`;
 }
