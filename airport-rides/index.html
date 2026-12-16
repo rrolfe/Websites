@@ -102,8 +102,8 @@ footer{font-size:13px;color:var(--muted);padding:10px 0 40px}
   <div class="wrap">
     <span class="eyebrow">Holiday travel · roundtrip cost compare</span>
     <h1>Every ride to the airport, <span>side by side.</span></h1>
-    <p>Most of us have more than one app on our phone. Enter your address, pick your airport and how many days you'll be gone. See what the whole roundtrip costs with Uber, Lyft, Waymo, a taxi, driving and parking, transit, and more.</p>
-    <div class="chips"><span class="chip">Uber</span><span class="chip">Lyft</span><span class="chip">Waymo</span><span class="chip">Taxi</span><span class="chip">Drive &amp; park</span><span class="chip">Transit</span><span class="chip">Airport shuttle</span><span class="chip">Friend drop-off</span></div>
+    <p>Most of us have more than one app on our phone. Enter your address, pick your airport and how many days you'll be gone. See what the whole roundtrip costs with Uber, Lyft, Waymo, a black SUV, a taxi, driving and parking, and more.</p>
+    <div class="chips"><span class="chip">Uber</span><span class="chip">Lyft</span><span class="chip">Black SUV</span><span class="chip">Waymo</span><span class="chip">Taxi</span><span class="chip">Drive &amp; park</span><span class="chip">Transit</span><span class="chip">Airport shuttle</span><span class="chip">Friend drop-off</span></div>
   </div>
 </header>
 
@@ -144,6 +144,7 @@ footer{font-size:13px;color:var(--muted);padding:10px 0 40px}
       <li><b>Distance and time</b> come from a driving route between your address and the airport (OpenStreetMap). Your address is only used to look up the route and isn't saved.</li>
       <li><b>Uber and Lyft</b> use typical standard-ride pricing (base + per mile + per minute + booking and airport fees), adjusted for pricier metros. Lyft is set a bit below Uber and Waymo a bit above, in line with Obi's 2026 price studies of all three. Prices are for one standard car, and include a 20% tip for human drivers.</li>
       <li><b>Holiday rush</b> is built in: 40% is added to rideshare and Waymo prices, which use demand pricing. Taxi meters, transit and parking don't change.</li>
+      <li><b>Black SUV</b> uses premium-tier pricing (a higher base, per-mile and per-minute rate, with a minimum fare), the same holiday surge and a 20% tip.</li>
       <li><b>Waymo</b> only appears where it serves the airport today (Dec 2026): Phoenix, San Jose, San Antonio, and limited riders at SFO, Nashville and Las Vegas. Waymo doesn't take tips and seats up to 4.</li>
       <li><b>Taxi</b> uses each city's approximate meter rate plus airport fees. Manhattan to JFK uses the $70 flat fare plus surcharges.</li>
       <li><b>Drive &amp; park</b> starts with the airport's main economy lot (its posted drive-up daily maximum) × days, and you can switch lots in the results. Reserving online can be cheaper. It also adds roundtrip miles at the 2026 IRS rate of 72.5¢ a mile (gas, wear and tear).</li>
@@ -254,6 +255,10 @@ function compute(t){
     total: one(lyftOne)*2*tipF,
     detail:`2 rides × ~${money(one(lyftOne))}${tip?' + tip':''}${hol?' · holiday surge included':''}`});
 
+  const suvOne = Math.max(rideshare(15, 4.5, .80, 0, mi, min, a.metro), 60) + 8;
+  out.push({k:'suv',name:'Black SUV',sub:'Private driver (Uber Black SUV / Lyft Black XL)',ico:'🚘',col:'#11111F',
+    total: one(suvOne)*2*tipF,
+    detail:`2 rides × ~${money(one(suvOne))}${tip?' + tip':''} · premium SUV, pro driver${hol?' · holiday surge included':''}`});
   if (a.waymo && ppl <= 4){
     const w = uberOne*1.15;
     out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#11111F',total: one(w)*2,
