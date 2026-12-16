@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every Ride to the Airport: Roundtrip Cost Compare</title>
+<meta name="description" content="Compare the roundtrip cost of getting to the airport: Uber, Lyft, Waymo, taxi, driving and parking, transit, shuttles and a friend drop-off.">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6779;--line:#e3e7ee;--bg:#f6f7fa;--card:#fff;--win:#0a8f5b;--winbg:#e8f7f0;--accent:#ff5a36;--sky:#2b5bd7;--warn:#a15c00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+a{color:var(--sky)}
+.hero{background:var(--ink);color:#fff;padding:44px 20px 120px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#ff5a3655,transparent 65%)}
+.wrap{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffb39f;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;max-width:760px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:#c6cfdd;font-size:18px;max-width:640px;margin:16px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font-size:13px;padding:6px 12px;border:1px solid #ffffff2e;border-radius:99px;color:#e6ebf3}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 18px 50px #0f1b2d1f;padding:26px;margin-top:-84px;position:relative;z-index:2}
+.form{display:grid;grid-template-columns:2fr 1.4fr .8fr .8fr;gap:16px;align-items:end}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+input:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px #2b5bd722}
+.stepper{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;min-height:48px}
+.stepper button{border:0;background:#f1f3f7;width:44px;font-size:20px;cursor:pointer;color:var(--ink)}
+.stepper input{border:0;text-align:center;border-radius:0;padding:0;min-height:44px;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.row2{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:18px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
+.toggle input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
+.go{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 26px;font:600 16px Inter,sans-serif;cursor:pointer;min-height:48px}
+.go:hover{filter:brightness(.95)}
+.go:disabled{opacity:.6;cursor:wait}
+.miles-note{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}
+.miles-note b{color:var(--ink)}
+.miles-note button{background:none;border:0;color:var(--sky);font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+.manual{display:none;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+.manual.show{display:flex}
+.manual input{width:110px;min-height:40px;padding:8px 10px}
+.err{color:#b42318}
+section.results{margin:34px 0 10px}
+.summary{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.stat .v{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;margin-top:4px;line-height:1.15}
+.stat .s{font-size:13px;color:var(--muted)}
+.stat.win{background:var(--winbg);border-color:#bfe8d4}
+.stat.win .v{color:var(--win)}
+.list{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:center}
+.opt.best{border-color:var(--win);box-shadow:0 0 0 1px var(--win) inset}
+.opt.na{opacity:.62;background:#fbfbfc}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;grid-row:span 2}
+.opt h3{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-family:Inter,sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--winbg);color:var(--win)}
+.badge.gray{background:#eef0f4;color:var(--muted)}
+.badge.warn{background:#fff3e0;color:var(--warn)}
+.price{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;text-align:right;white-space:nowrap}
+.price small{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--muted)}
+.bar{grid-column:2/4;height:8px;background:#eef0f4;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px}
+.detail{grid-column:2/4;font-size:13px;color:var(--muted)}
+.detail b{color:var(--ink);font-weight:600}
+.legend{font-size:13px;color:var(--muted);margin:14px 0 0}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--card);border-radius:14px;border:1px dashed #cfd6e1}
+.insight{background:#fff8f5;border:1px solid #ffd8cc;border-radius:14px;padding:18px 20px;margin:22px 0 0}
+.insight h3{font-size:17px;margin-bottom:6px}
+.insight ul{margin:6px 0 0;padding-left:20px}
+.insight li{margin:4px 0}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:40px 0}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.why h3{font-size:16px;margin-bottom:6px}
+.why p{margin:0;font-size:14px;color:var(--muted)}
+details.method{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:16px}
+details.method summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+details.method p,details.method li{font-size:14px;color:var(--muted)}
+main.wrap{padding:0 20px}
+@media(max-width:520px){main.wrap{padding:0 14px}}
+footer{font-size:13px;color:var(--muted);padding:10px 0 40px}
+@media(max-width:820px){.form{grid-template-columns:1fr 1fr}.form .addr{grid-column:1/3}.summary{grid-template-columns:1fr}.why{grid-template-columns:1fr}.go{margin-left:0;width:100%}}
+@media(max-width:520px){.hero{padding:32px 18px 110px}.panel{padding:20px 16px}.opt{grid-template-columns:38px 1fr;}.ico{width:38px;height:38px;font-size:19px;grid-row:auto}.price{grid-column:2;text-align:left}.bar,.detail{grid-column:1/3}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Holiday travel · roundtrip cost compare</span>
+    <h1>Every ride to the airport, <span>side by side.</span></h1>
+    <p>Most of us have more than one app on our phone. Enter where you're leaving from, pick your airport, and see what the whole roundtrip costs with Uber, Lyft, Waymo, a taxi, driving and parking, transit, and more.</p>
+    <div class="chips"><span class="chip">Uber</span><span class="chip">Lyft</span><span class="chip">Waymo</span><span class="chip">Taxi</span><span class="chip">Drive &amp; park</span><span class="chip">Transit</span><span class="chip">Airport shuttle</span><span class="chip">Friend drop-off</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="panel" id="f" autocomplete="on">
+    <div class="form">
+      <div class="addr">
+        <label for="addr">Leaving from</label>
+        <input id="addr" name="addr" placeholder="Street address, neighborhood or ZIP" required>
+      </div>
+      <div>
+        <label for="apt">Airport</label>
+        <select id="apt"></select>
+      </div>
+      <div>
+        <label for="days">Trip length (days)</label>
+        <div class="stepper"><button type="button" data-step="days:-1" aria-label="Fewer days">−</button><input id="days" type="number" min="1" max="60" value="5" inputmode="numeric"><button type="button" data-step="days:1" aria-label="More days">+</button></div>
+      </div>
+      <div>
+        <label for="ppl">Travelers</label>
+        <div class="stepper"><button type="button" data-step="ppl:-1" aria-label="Fewer travelers">−</button><input id="ppl" type="number" min="1" max="8" value="2" inputmode="numeric"><button type="button" data-step="ppl:1" aria-label="More travelers">+</button></div>
+      </div>
+    </div>
+    <div class="row2">
+      <label class="toggle"><input type="checkbox" id="holiday" checked> Holiday rush pricing</label>
+      <label class="toggle"><input type="checkbox" id="tip" checked> Include a 20% tip for drivers</label>
+      <label class="toggle"><input type="checkbox" id="fullcar" checked> Count full cost of driving (IRS rate)</label>
+      <button class="go" id="go" type="submit">Compare all rides</button>
+    </div>
+    <div class="miles-note" id="note">We'll work out the driving distance for you. Prefer to type it? <button type="button" id="manualBtn">Enter miles yourself</button></div>
+    <div class="manual" id="manual"><label for="miles" style="margin:0">Miles one way</label><input id="miles" type="number" min="1" max="300" step="0.1" placeholder="e.g. 18"><label for="mins" style="margin:0">Minutes</label><input id="mins" type="number" min="1" max="400" placeholder="auto"></div>
+  </form>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="empty">Your side-by-side comparison will show up here.</div>
+  </section>
+
+  <div class="why">
+    <div><h3>One app is one quote</h3><p>A single company's estimator can only tell you about itself. Holiday travelers are choosing between every option on their phone, plus the car in the driveway.</p></div>
+    <div><h3>Surge vs. meter</h3><p>Rideshare prices climb when everyone flies at once. Taxi meters and transit fares don't surge, so the cheapest pick can flip on the busiest days.</p></div>
+    <div><h3>Count the whole trip</h3><p>Both legs, every day parked, tips, and how many people are going. A $4 train ticket is $32 for a family of four, roundtrip.</p></div>
+  </div>
+
+  <details class="method">
+    <summary>How the estimates work</summary>
+    <ul>
+      <li><b>Distance and time</b> come from a driving route between your address and the airport (OpenStreetMap). Your address is only used to look up the route and isn't saved.</li>
+      <li><b>Uber and Lyft</b> use typical standard-ride pricing (base + per mile + per minute + booking and airport fees), adjusted for pricier metros. Lyft is set a bit below Uber and Waymo a bit above, in line with Obi's 2026 price studies of all three. Groups over 4 are priced as an XL ride.</li>
+      <li><b>Holiday rush</b> adds 40% to rideshare and Waymo prices, which use demand pricing. Taxi meters, transit and parking don't change.</li>
+      <li><b>Waymo</b> only appears where it serves the airport today (Dec 2026): Phoenix, San Jose, San Antonio, and limited riders at SFO, Nashville and Las Vegas. Waymo doesn't take tips and seats up to 4.</li>
+      <li><b>Taxi</b> uses each city's approximate meter rate plus airport fees. Manhattan to JFK uses the $70 flat fare plus surcharges.</li>
+      <li><b>Drive &amp; park</b> is the airport's economy daily rate × days, plus roundtrip miles at the 2026 IRS rate of 72.5¢ a mile (gas, wear and tear). Turn that off to count gas only (about 17¢ a mile).</li>
+      <li><b>Friend drop-off</b> counts gas for all four legs (they drive you both ways), not their time.</li>
+      <li><b>Transit</b> uses the main airport line's standard fare per person. It only works if transit actually reaches you.</li>
+    </ul>
+    <p>These are estimates to compare options, not quotes. Prices change by time of day, and parking rates change seasonally. Check each app before you book. Not affiliated with Uber, Lyft, Waymo or any airport.</p>
+  </details>
+  <footer>Built by Rob Rolfe · Rates checked December 2026 · Inspired by Lyft's airport trip estimator, expanded to include every way to get there.</footer>
+</main>
+
+<script>
+// ---------- Data (approximate, checked Dec 2026) ----------
+// park: economy/remote daily rate. metro: rideshare price factor. taxi: [flag, perMile, perMinWait, airportFee].
+// transit: [name, roundtrip fare per person]. waymo: null | {s:'open'|'limited', note}. shuttle: Lyft Shuttle one-way per person.
+const A = [
+ {c:'ATL',n:'Atlanta Hartsfield-Jackson',lat:33.6407,lon:-84.4277,park:15,metro:1.0,taxi:[3,2.0,.35,0],transit:['MARTA rail',5],wnote:'Waymo runs in Atlanta through Uber, but the airport is outside its area.'},
+ {c:'AUS',n:'Austin-Bergstrom',lat:30.1975,lon:-97.6664,park:12,metro:1.0,taxi:[3.5,2.45,.4,0],transit:['CapMetro Route 20',2.5],wnote:'Waymo runs in Austin through Uber; no airport rides yet.'},
+ {c:'BNA',n:'Nashville',lat:36.1263,lon:-86.6774,park:12,metro:1.0,taxi:[3.5,2.4,.4,0],transit:['WeGo bus 18',4],waymo:{s:'limited',note:'Select riders since Oct 2026'}},
+ {c:'BOS',n:'Boston Logan',lat:42.3656,lon:-71.0096,park:29,metro:1.2,taxi:[3.5,3.2,.6,3.25],transit:['Silver Line SL1 (free from the airport)',2.4],shuttle:10},
+ {c:'BUR',n:'Hollywood Burbank',lat:34.2007,lon:-118.3590,park:16,metro:1.1,taxi:[3.1,2.7,.5,4],transit:['Metro bus / Metrolink',3.5],wnote:'Waymo serves parts of LA, but not Burbank airport.'},
+ {c:'CLT',n:'Charlotte Douglas',lat:35.2140,lon:-80.9431,park:9,metro:1.0,taxi:[2.5,2.5,.4,0],transit:['CATS Sprinter bus',4.4]},
+ {c:'DEN',n:'Denver International',lat:39.8561,lon:-104.6737,park:10,metro:1.05,taxi:[2.5,2.8,.45,5.6],transit:['RTD A Line train',21],wnote:'Waymo launched in Denver in 2026; airport service is planned but not live.'},
+ {c:'DFW',n:'Dallas Fort Worth',lat:32.8998,lon:-97.0403,park:14,metro:1.0,taxi:[3,2.4,.4,4],transit:['DART Orange Line',6],wnote:'Waymo runs in Dallas, but not at DFW yet.'},
+ {c:'DTW',n:'Detroit Metro',lat:42.2162,lon:-83.3554,park:20,metro:1.0,taxi:[3,2.4,.4,0],transit:['SMART FAST bus',4]},
+ {c:'EWR',n:'Newark Liberty',lat:40.6895,lon:-74.1745,park:35,metro:1.25,taxi:[3.5,3.0,.55,0],transit:['NJ Transit + AirTrain',34]},
+ {c:'FLL',n:'Fort Lauderdale',lat:26.0742,lon:-80.1506,park:12,metro:1.0,taxi:[3.25,2.6,.4,0],transit:['Broward County bus',4]},
+ {c:'IAH',n:'Houston Bush',lat:29.9902,lon:-95.3368,park:9,metro:1.0,taxi:[2.75,2.2,.4,2.75],transit:['METRO bus 102',2.5],wnote:'Waymo runs in Houston, but IAH is outside its area.'},
+ {c:'JFK',n:'New York JFK',lat:40.6413,lon:-73.7781,park:30,metro:1.3,taxi:[3,3.5,.7,1.75],transit:['AirTrain + subway',23.5],jfk:true},
+ {c:'LAS',n:'Las Vegas Harry Reid',lat:36.0840,lon:-115.1537,park:12,metro:1.0,taxi:[3.5,2.6,.45,2],transit:['RTC bus',4],waymo:{s:'limited',note:'Current riders since Oct 2026'},shuttle:15},
+ {c:'LAX',n:'Los Angeles LAX',lat:33.9416,lon:-118.4085,park:20,metro:1.1,taxi:[3.1,2.7,.5,4],transit:['Metro K Line / LAX transit center',3.5],wnote:'Waymo serves much of LA, but not LAX yet.'},
+ {c:'LGA',n:'New York LaGuardia',lat:40.7769,lon:-73.8740,park:35,metro:1.3,taxi:[3,3.5,.7,6.75],transit:['Q70 bus (free) + subway',6],shuttle:19.39},
+ {c:'LGB',n:'Long Beach',lat:33.8177,lon:-118.1516,park:19,metro:1.1,taxi:[3.1,2.7,.5,4],transit:['Long Beach Transit bus',2.5]},
+ {c:'MCO',n:'Orlando',lat:28.4312,lon:-81.3081,park:14,metro:1.0,taxi:[2.5,2.4,.4,0],transit:['LYNX bus',4],wnote:'Waymo is in Orlando, but not at MCO yet.'},
+ {c:'MIA',n:'Miami',lat:25.7959,lon:-80.2870,park:17,metro:1.05,taxi:[2.95,2.8,.45,0],transit:['Metrorail Orange Line',4.5],wnote:'Waymo runs in Miami, but not at MIA yet.'},
+ {c:'MSP',n:'Minneapolis-St. Paul',lat:44.8848,lon:-93.2223,park:19,metro:1.0,taxi:[2.5,2.6,.45,0],transit:['METRO Blue Line',4]},
+ {c:'OAK',n:'Oakland',lat:37.7126,lon:-122.2197,park:18,metro:1.2,taxi:[3.5,3.0,.55,0],transit:['BART',21.7]},
+ {c:'ORD',n:'Chicago O’Hare',lat:41.9742,lon:-87.9073,park:16,metro:1.1,taxi:[3.75,2.5,.45,0],transit:['CTA Blue Line',7.25]},
+ {c:'PHL',n:'Philadelphia',lat:39.8744,lon:-75.2424,park:16,metro:1.05,taxi:[2.7,2.7,.45,0],transit:['SEPTA Airport Line',13.5]},
+ {c:'PHX',n:'Phoenix Sky Harbor',lat:33.4352,lon:-112.0101,park:16,metro:1.0,taxi:[5,2.3,.4,1],transit:['PHX Sky Train + Valley Metro',4],waymo:{s:'open',note:'Curbside at Terminals 3 & 4'}},
+ {c:'SAN',n:'San Diego',lat:32.7338,lon:-117.1933,park:22,metro:1.1,taxi:[3,3.0,.5,3],transit:['MTS route 992',5]},
+ {c:'SAT',n:'San Antonio',lat:29.5337,lon:-98.4698,park:10,metro:1.0,taxi:[2.5,2.3,.4,1],transit:['VIA bus',2.6],waymo:{s:'open',note:'Open to all San Antonio riders'}},
+ {c:'SEA',n:'Seattle-Tacoma',lat:47.4502,lon:-122.3088,park:34,metro:1.2,taxi:[2.6,2.7,.55,0],transit:['Link light rail',6],shuttle:33},
+ {c:'SFO',n:'San Francisco SFO',lat:37.6213,lon:-122.3790,park:25,metro:1.3,taxi:[4.15,3.25,.6,5],transit:['BART',21],waymo:{s:'limited',note:'Rental Car Center via AirTrain; limited riders'}},
+ {c:'SJC',n:'San José',lat:37.3639,lon:-121.9289,park:20,metro:1.15,taxi:[3.5,3.0,.5,0],transit:['VTA bus 60',5],waymo:{s:'open',note:'Terminal pickups; departures curb drop-off'}},
+ {c:'SNA',n:'Orange County John Wayne',lat:33.6762,lon:-117.8675,park:19,metro:1.1,taxi:[3.1,2.7,.5,3],transit:['OCTA bus',4]}
+];
+
+const IRS = 0.725, GAS = 0.17;
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString();
+
+// populate airports, default LAX
+const sel = $('apt');
+A.forEach(a => { const o = document.createElement('option'); o.value = a.c; o.textContent = `${a.c} · ${a.n}`; sel.appendChild(o); });
+sel.value = 'LAX';
+
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const [id, d] = b.dataset.step.split(':'); const el = $(id);
+  el.value = Math.min(+el.max, Math.max(+el.min, (+el.value || 0) + +d));
+  if (last) render(last);
+}));
+$('manualBtn').addEventListener('click', () => { $('manual').classList.add('show'); $('miles').focus(); $('addr').required = false; });
+['holiday','tip','fullcar','days','ppl'].forEach(id => $(id).addEventListener('change', () => last && render(last)));
+
+// ---------- Distance ----------
+function haversine(a, b){ const R=3958.8, r=x=>x*Math.PI/180; const dLat=r(b.lat-a.lat), dLon=r(b.lon-a.lon);
+  const h=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+
+async function geocode(q){
+  try{
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(q), {headers:{'Accept':'application/json'}});
+    const j = await r.json(); if (j[0]) return {lat:+j[0].lat, lon:+j[0].lon, label:j[0].display_name};
+  }catch(e){}
+  try{
+    const r = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(q));
+    const j = await r.json(); const f = j.features && j.features[0];
+    if (f) return {lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0], label:[f.properties.name,f.properties.city,f.properties.state].filter(Boolean).join(', ')};
+  }catch(e){}
+  return null;
+}
+async function route(o, a){
+  try{
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${a.lon},${a.lat}?overview=false`);
+    const j = await r.json();
+    if (j.routes && j.routes[0]) return {mi:j.routes[0].distance/1609.34, min:j.routes[0].duration/60*1.25, routed:true};
+  }catch(e){}
+  const mi = haversine(o, a) * 1.3; return {mi, min: mi/28*60 + 6, routed:false};
+}
+const inManhattan = o => o && o.lat>40.698 && o.lat<40.88 && o.lon>-74.02 && o.lon<-73.907;
+
+// ---------- Pricing ----------
+function rideshare(base, perMi, perMin, fees, mi, min, m){ return Math.max(base + perMi*mi + perMin*min, 9) * m + fees; }
+
+function compute(t){
+  const a = t.apt, days = +$('days').value || 1, ppl = +$('ppl').value || 1;
+  const hol = $('holiday').checked, tip = $('tip').checked, full = $('fullcar').checked;
+  const {mi, min} = t; const surge = hol ? 1.4 : 1; const xl = ppl > 4 ? 1.6 : 1; const tipF = tip ? 1.2 : 1;
+  const uberOne = rideshare(2.0, 1.25, .32, 3.0 + 5.0, mi, min, a.metro*xl);
+  const out = [];
+  const one = u => u * surge;
+
+  out.push({k:'uber',name:'Uber',sub:ppl>4?'UberXL':'UberX',ico:'🚗',col:'#111',
+    total: one(uberOne)*2*tipF + 0,
+    detail:`2 rides × ~${money(one(uberOne))}${tip?' + tip':''}${hol?' · holiday surge included':''}`});
+  const lyftOne = uberOne*0.94;
+  out.push({k:'lyft',name:'Lyft',sub:ppl>4?'Lyft XL':'Standard',ico:'🚙',col:'#ff00bf',
+    total: one(lyftOne)*2*tipF,
+    detail:`2 rides × ~${money(one(lyftOne))}${tip?' + tip':''}${hol?' · holiday surge included':''}`});
+
+  if (a.waymo && ppl <= 4){
+    const w = uberOne*1.15;
+    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#00a3a1',total: one(w)*2,
+      badge: a.waymo.s==='limited' ? ['Limited access','warn'] : null,
+      detail:`2 rides × ~${money(one(w))} · no tip needed · ${a.waymo.note}`});
+  } else {
+    out.push({k:'waymo',name:'Waymo',sub:'Self-driving',ico:'🤖',col:'#00a3a1',na:true,
+      detail: a.waymo ? 'Waymo cars seat up to 4 riders. Split into two rides or pick another option.' : (a.wnote || `Waymo doesn't serve ${a.c} yet.`)});
+  }
+
+  // Taxi
+  let taxiOne, taxiNote;
+  if (a.jfk && t.origin && inManhattan(t.origin)){ taxiOne = 70 + 0.5 + 1 + 2.5 + 0.75 + 7; taxiNote = '$70 flat fare each way + surcharges and tolls'; }
+  else { const [f,pm,pw,fee] = a.taxi; taxiOne = f + pm*mi + pw*(min*0.3) + fee; taxiNote = 'Metered fare + airport fees, both ways'; }
+  const cabs = ppl > 5 ? 2 : 1;
+  out.push({k:'taxi',name:'Taxi',sub:cabs>1?'2 cabs':'Metered',ico:'🚕',col:'#f5b800',total: taxiOne*2*cabs*tipF,
+    detail:`${cabs>1?'2 cabs × ':''}2 rides × ~${money(taxiOne)}${tip?' + tip':''} · ${taxiNote}${hol?' · meters don’t surge':''}`});
+
+  // Drive & park
+  const rate = full ? IRS : GAS; const drive = mi*2*rate, park = a.park*days;
+  out.push({k:'park',name:'Drive & park',sub:'Economy lot',ico:'🅿️',col:'#2b5bd7',total: drive + park,
+    detail:`${money(park)} parking (${days} day${days>1?'s':''} × $${a.park}) + ${money(drive)} for ${Math.round(mi*2)} miles at ${full?'72.5¢ (IRS)':'17¢ (gas)'}`});
+
+  // Friend
+  out.push({k:'friend',name:'Friend drop-off',sub:'They drive both ways',ico:'🤝',col:'#7a5af8',total: mi*4*GAS,
+    detail:`Gas for 4 legs (${Math.round(mi*4)} mi) · plus one favor owed`});
+
+  // Transit
+  out.push({k:'transit',name:'Public transit',sub:a.transit[0],ico:'🚆',col:'#0a8f5b',total: a.transit[1]*ppl,
+    badge:['If it reaches you','gray'],
+    detail:`${ppl} × $${a.transit[1].toFixed(2)} roundtrip · standard fare, no surge${mi>25?' · long trip from your address, may need extra connections':''}`});
+
+  if (a.shuttle){
+    out.push({k:'shuttle',name:'Lyft Shuttle',sub:'Flat rate',ico:'🚐',col:'#ff00bf',total: a.shuttle*2*ppl,
+      badge:['Select cities','gray'],
+      detail:`${ppl} × $${a.shuttle} each way · flat price, fixed stops`});
+  }
+  return {out, days, ppl, hol};
+}
+
+let last = null;
+function render(t){
+  last = t;
+  const {out, days, ppl, hol} = compute(t);
+  const live = out.filter(o => !o.na).sort((x,y) => x.total - y.total);
+  const na = out.filter(o => o.na);
+  const max = Math.max(...live.map(o => o.total));
+  const best = live[0];
+  const paid = live.filter(o => o.k !== 'friend' && o.k !== 'transit');
+  const bestPaid = paid[0];
+  const rs = live.filter(o => ['uber','lyft','waymo'].includes(o.k));
+  const cheapestRS = rs[0];
+  const parkO = live.find(o => o.k==='park');
+  const spread = paid.length ? paid[paid.length-1].total - paid[0].total : 0;
+
+  // break-even day for parking vs cheapest rideshare
+  let breakeven = '';
+  if (cheapestRS && parkO){
+    const driveCost = parkO.total - t.apt.park*days;
+    const d = Math.floor((cheapestRS.total - driveCost) / t.apt.park);
+    breakeven = d < 1 ? `Parking already costs more than ${cheapestRS.name} for any trip length.` : `Parking beats ${cheapestRS.name} for trips of ${d} day${d>1?'s':''} or less.`;
+  }
+
+  const r = $('results');
+  r.innerHTML = `
+  <div class="summary">
+    <div class="stat win"><div class="k">Cheapest door-to-door</div><div class="v">${bestPaid.name} · ${money(bestPaid.total)}</div><div class="s">Roundtrip for ${ppl} traveler${ppl>1?'s':''}, ${days} day${days>1?'s':''}</div></div>
+    <div class="stat"><div class="k">Price spread</div><div class="v">${money(spread)}</div><div class="s">Between the cheapest and priciest paid ride</div></div>
+    <div class="stat"><div class="k">Your trip</div><div class="v">${t.mi.toFixed(1)} mi</div><div class="s">~${Math.round(t.min)} min each way to ${t.apt.c}${t.routed?'':' (straight-line estimate)'}</div></div>
+  </div>
+  <div class="list">
+    ${live.map(o => card(o, max, o===best)).join('')}
+    ${na.map(o => card(o, max, false)).join('')}
+  </div>
+  <p class="legend">Roundtrip totals. Estimates only, check each app before you book.</p>
+  <div class="insight"><h3>What this tells you</h3><ul>
+    ${breakeven ? `<li>${breakeven}</li>` : ''}
+    ${hol ? `<li>Holiday surge is on. Rideshare prices rise with demand, but the taxi meter and transit fares stay the same.</li>` : `<li>Turn on holiday rush to see how surge pricing changes the ranking.</li>`}
+    ${t.apt.waymo ? `<li>Waymo serves ${t.apt.c}${t.apt.waymo.s==='limited'?' for some riders':''}, and there's no tip to add.</li>` : ''}
+    ${ppl>2 ? `<li>Per-seat options like transit and shuttles add up fast with ${ppl} people. One car is often the better deal for groups.</li>` : ''}
+  </ul></div>`;
+  r.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function card(o, max, isBest){
+  const badge = isBest ? '<span class="badge">Cheapest</span>' : (o.badge ? `<span class="badge ${o.badge[1]}">${o.badge[0]}</span>` : '');
+  return `<div class="opt ${isBest?'best':''} ${o.na?'na':''}">
+    <div class="ico" style="background:${o.col}14">${o.ico}</div>
+    <h3>${o.name} <span style="font:500 13px Inter,sans-serif;color:var(--muted)">${o.sub}</span> ${o.na?'<span class="badge gray">Not available</span>':badge}</h3>
+    <div class="price">${o.na?'—':money(o.total)}<small>${o.na?'':'roundtrip'}</small></div>
+    ${o.na?'':`<div class="bar"><i style="width:${Math.max(3,o.total/max*100)}%;background:${o.col}"></i></div>`}
+    <div class="detail">${o.detail}</div>
+  </div>`;
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const apt = A.find(x => x.c === sel.value);
+  const manualMi = parseFloat($('miles').value);
+  const note = $('note'); const go = $('go');
+  if (manualMi > 0){
+    const m = parseFloat($('mins').value);
+    render({apt, mi:manualMi, min: m>0 ? m : manualMi/28*60+6, routed:true, origin:null});
+    note.innerHTML = `Using <b>${manualMi} miles</b> one way.`;
+    return;
+  }
+  const q = $('addr').value.trim(); if (!q) return;
+  go.disabled = true; go.textContent = 'Finding your route…';
+  const o = await geocode(q);
+  if (!o){ note.innerHTML = `<span class="err">We couldn't find that address.</span> Try adding a city, or <button type="button" onclick="document.getElementById('manual').classList.add('show')">enter miles yourself</button>.`; go.disabled=false; go.textContent='Compare all rides'; return; }
+  const rt = await route(o, apt);
+  go.disabled = false; go.textContent = 'Compare all rides';
+  if (rt.mi > 250){ note.innerHTML = `<span class="err">That's ${Math.round(rt.mi)} miles from ${apt.c}.</span> Pick a closer airport or check the address.`; return; }
+  note.innerHTML = `From <b>${o.label.split(',').slice(0,3).join(',')}</b> to ${apt.n}.`;
+  render({apt, mi:rt.mi, min:rt.min, routed:rt.routed, origin:o});
+});
+</script>
+</body>
+</html>
