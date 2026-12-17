@@ -598,7 +598,7 @@ function newRun(stage,demo){
   const U=S.ups;
   G.stage=stage;G.demo=!!demo;G.time=0;G.D=Math.min(80,40+stage*4);
   G.army=demo?12:1+U.army;G.gun=demo?3:U.gun;G.drones=demo?1:0;
-  G.x=-.5;G.tx=-.5;G.shocks=[];G.en=[];G.ob=[];G.bul=[];G.fx=[];G.fl=[];G.props=[];G.scroll=0;G.spd=4;
+  G.x=-.5;G.tx=-.5;G.shocks=[];G.proj=[];G.cracks=[];G.en=[];G.ob=[];G.bul=[];G.fx=[];G.fl=[];G.props=[];G.scroll=0;G.spd=4;
   G.trick=0;G.nextPair=.2;G.boss=null;G.bossT=0;G.kills=0;G.coinsRun=0;G.lost=false;G.cleared=false;G.shake=0;G.fireAcc=0;G.dfire=0;G.bite=0;G.endT=0;
   G.paired=0;G.hurtT=0;
   for(let z=0;z<ZF+10;z+=3.2)addProps(z);
@@ -659,7 +659,7 @@ function makePair(z0){
   });
 }
 function startStage(stage){newRun(stage,false);mode('play');banner('STAGE '+stage,'Pick your lane! Drag left or right.',1700);hint('Shoot the gates to make their numbers bigger!',3500);hud();}
-function lose(){G.lost=true;G.endT=1.6;SFX.lose();banner('SQUAD DOWN!','',1500);}
+function lose(){G.lost=true;G.endT=1.6;SFX.lose();if(G.boss&&!G.cleared)bossFinale();else banner('SQUAD DOWN!','',1500);}
 function clearStage(){G.cleared=true;G.endT=2.2;SFX.win();banner('STAGE CLEAR!','The boss is down!',2000);
   for(const e of G.en)if(!e.down){e.down=.01;}}
 
@@ -682,21 +682,16 @@ function step(dt){
     while(G.trick>=1){G.trick--;if(G.en.length<MAXEN)spawnGuy(trickleKind(),rr(-.9,.9),ZF+rr(0,3),G.tboost);}
     if(G.time>=G.nextPair&&G.time<G.D-11){makePair(G.paired?ZF+2:20);G.nextPair=G.time+rr(5.2,6.6);}
   }
-  if(bossPhase&&!G.boss&&!G.cleared&&!G.lost){const g=expGun(),gd=gunDps(Math.floor(g))+(gunDps(Math.min(5,Math.ceil(g)))-gunDps(Math.floor(g)))*(g%1),hp=Math.round(Math.max(800*hpMult(),16*Math.sqrt(dps()/gunBoost(G.gun)*parDps())));const K=BOSSES[(G.stage-1)%BOSSES.length];G.boss={x:G.x<0?.5:-.5,z:ZF+2,hp,max:hp,hit:0,ph:0,smash:0,wave:2.2,K};G.shocks=[];G.bossT=0;for(const o of G.ob){if(!o.done)fx({k:'poof',x:o.x,z:o.z,y:.4,l:.5,sz:1.2,fixed:0});o.done=1;}SFX.roar();banner(K.n+'!',K.say,1900);
+  if(bossPhase&&!G.boss&&!G.cleared&&!G.lost){const g=expGun(),gd=gunDps(Math.floor(g))+(gunDps(Math.min(5,Math.ceil(g)))-gunDps(Math.floor(g)))*(g%1),hp=Math.round(Math.max(800*hpMult(),16*Math.sqrt(dps()/gunBoost(G.gun)*parDps())));const K=BOSSES[(G.stage-1)%BOSSES.length];G.boss={x:G.x<0?.5:-.5,z:ZF+2,hp,max:hp,hit:0,ph:0,smash:0,wave:2.2,cool:.8,K};G.shocks=[];G.bossT=0;for(const o of G.ob){if(!o.done)fx({k:'poof',x:o.x,z:o.z,y:.4,l:.5,sz:1.2,fixed:0});o.done=1;}SFX.roar();banner(K.n+'!',K.say,1900);
     horde(0,16+G.stage*3,ZF);horde(1,16+G.stage*3,ZF);}
-  if(G.boss&&!G.cleared){const b=G.boss,charging=b.z>17;b.ph+=dt*(charging?2.6:1.3);b.hit=Math.max(0,b.hit-dt);
-    // he follows your lane, slowly
-    const want=LANES[G.x<0?0:1];if(b.wave>.8&&b.smash>.7)b.x+=clamp(want-b.x,-1,1)*dt*.9;b.lane=b.x<0?0:1;
-    if(b.z>3.2&&b.z<16&&!G.lost){b.wave-=dt;if(b.wave<=.75&&!G.dodgeTip){G.dodgeTip=1;hint('Red lane = DANGER! Switch lanes to dodge!',3000);}
-      if(b.wave<=0){b.wave=Math.max(2.4,3.6-G.stage*.08);G.shocks.push({x:LANES[b.lane],z:b.z-.4,r:0});SFX.roar();G.shake=Math.max(G.shake,.15);}}
-    if(b.z>3.2)b.z-=(charging?7.5:1.1+G.stage*.03)*dt;
-    else if(!G.lost){b.smash-=dt;if(b.smash<=0){b.smash=1.5;G.shake=.4;SFX.boom();fx({k:'ring',x:LANES[b.lane],z:2,l:.4,sz:2,fixed:1});
-      if(Math.abs(LANES[b.lane]-G.x)<.5){const n=Math.max(2,Math.ceil(G.army*.08));loseSoldiers(n);G.fl.push({x:G.x,z:1.5,y:1.3,txt:'SMASH! -'+n.toLocaleString(),l:1,big:1,bad:1});}
-      else G.fl.push({x:G.x,z:1.5,y:1.3,txt:'MISSED!',l:.8,big:1});}}
+  if(G.boss&&!G.cleared){const b=G.boss,charging=b.z>17||(b.atk&&b.atk.type==='charge'&&b.atk.rel);b.ph+=dt*(charging?2.6:b.atk&&!b.atk.rel?0:1.3);b.hit=Math.max(0,b.hit-dt);
+    bossThink(b,dt);
     b.numT=(b.numT||0)-dt;if(b.numT<=0&&b.dmgAcc>0){b.numT=.35;G.fl.push({x:b.x+rr(-.25,.25),z:b.z,y:2.8+rand()*.5,txt:'-'+short(b.dmgAcc),l:.7,dmg:1});b.dmgAcc=0;}
     G.bossT+=dt;if(G.bossT>3&&!G.lost){G.trick+=dt*(.4+G.stage*.1+Math.min(6,pdps()/(ET.goon.hp*guyMult())*.06));while(G.trick>=1){G.trick--;if(G.en.length<MAXEN)spawnGuy(trickleKind(),rr(-.9,.9),ZF);}}}
-  for(const w of (G.shocks||[])){w.z-=9*dt;w.r+=dt;if(!w.done&&w.z<=.8){w.done=1;if(Math.abs(w.x-G.x)<.5){loseSoldiers(Math.max(3,Math.ceil(G.army*.07)));G.shake=.4;SFX.boom();G.fl.push({x:G.x,z:1.5,y:1.3,txt:'STOMP!',l:1,big:1,bad:1});}else G.fl.push({x:G.x,z:1.5,y:1.3,txt:'DODGED!',l:.8,big:1});}}
+  for(const w of (G.shocks||[])){w.z-=9*dt;w.r+=dt;if(!w.done&&w.z<=.8){w.done=1;if(Math.abs(w.x-G.x)<.5){if(!G.lost&&G.army){const n=Math.max(3,Math.ceil(G.army*(w.dmg||.07)));loseSoldiers(n);G.fl.push({x:G.x,z:1.5,y:1.3,txt:(w.n||'STOMP!')+' -'+n.toLocaleString(),l:1,big:1,bad:1});}G.shake=.4;SFX.boom();}else G.fl.push({x:G.x,z:1.5,y:1.3,txt:'DODGED!',l:.8,big:1});}}
   if(G.shocks)G.shocks=G.shocks.filter(w=>w.z>-2);
+  for(const pr of (G.proj||[])){pr.t+=dt;if(pr.t>=pr.T&&!pr.done){pr.done=1;bossBoom(pr.x1,pr.z1,pr.k);}}if(G.proj)G.proj=G.proj.filter(pr=>!pr.done);
+  for(const k of (G.cracks||[]))k.l-=dt*.6;if(G.cracks)G.cracks=G.cracks.filter(k=>k.l>0);
   // shooting
   fire(dt,fm);
   // bullets
@@ -781,6 +776,9 @@ function splash(x,z,d,g){g=g||5;const R0=GUNS[g].splash;if(GUNS[g].big)G.shake=M
     else if(o.k==='spike'&&Math.abs(o.z-z)<1.2&&Math.abs(o.x-x)<.45){o.hp-=d;if(o.hp<=0){o.done=1;barrelBoom(o.x,o.z);}}
     else if(o.k==='gate'&&shootable(o)&&Math.abs(o.z-z)<.8&&Math.abs(o.x-x)<.5){chargeGate(o,d);}}
 }
+function bossBoom(x,z,k){SFX.boom();G.shake=Math.max(G.shake,.25);
+  for(let i=0;i<2;i++)fx({k:'fire',x:x+rr(-.1,.1),z,y:rr(.2,.5),l:.4,sz:1.5,delay:i*.05,add:1,fixed:1,keep:1});fx({k:'smoke',x,z,y:.5,vy:1.2,g:0,l:.8,sz:1.3,fixed:1,img:'2'});
+  for(let i=0;i<6;i++)fx({x,z,y:.3,vx:rr(-1.6,1.6),vz:rr(-1,1),vy:rr(2,4),g:9,l:.7,c:pick(k==='case'?['#6b4424','#d8b040','#fff']:['#d6dde6','#e8402a','#555']),sz:rr(.05,.1),rot:rand()*6,fixed:1});}
 function barrelBoom(x,z){SFX.boom();G.shake=Math.max(G.shake,.15);
   for(let i=0;i<3;i++)fx({k:'fire',x:x+rr(-.12,.12),z:z+rr(-.2,.2),y:rr(.3,.7),l:.4,sz:1.6,delay:i*.05,add:1,fixed:0,keep:1});
   for(let i=0;i<3;i++)fx({k:'smoke',x:x+rr(-.15,.15),z,y:rr(.4,.9),vy:1.3,g:0,l:.9,sz:1.4,delay:.05+i*.06,fixed:0,img:i%2?'2':''});
@@ -827,6 +825,103 @@ function demoAI(){
       if(o.k==='gate')v+=o.op==='x'?G.army*(o.v-1):o.op==='+'?o.v:o.op==='d'?-G.army*(1-1/o.v):-o.v;else if(o.k==='barrels')v+=10;else if(o.k==='spike')v-=G.army*.45;else if(o.k==='horde'||o.k==='horde+')v-=5;}
     if(v>bestV){bestV=v;bestLane=l;}}
   G.tx=LANES[bestLane]+Math.sin(G.time*.8)*.08;
+}
+
+/* ================= boss moves ================= */
+// Every boss has its own attacks. Each one aims at the lane you're in, flashes that lane red first,
+// then lands. Switch lanes during the red flash to dodge it.
+const MOVES={suit:{far:['case','wave'],near:['case','stomp'],fin:'case'},
+  zombie:{far:['hands','wave'],near:['hands','slam'],fin:'hands'},
+  dino:{far:['roar','charge'],near:['charge','tail'],fin:'charge'},
+  robot:{far:['missiles','laser'],near:['laser','missiles'],fin:'laser'},
+  kaiju:{far:['fire','wave'],near:['fire','tail'],fin:'fire'}};
+// wind = warning time, dur = how long the move lasts after that, hit = when it lands, dmg = share of your squad
+const ATK={wave:{wind:.8,dur:.1,dmg:.07,n:'STOMP!'},roar:{wind:.9,dur:.1,dmg:.07,n:'ROAR!'},stomp:{wind:.8,dur:.6,hit:0,dmg:.08,n:'SMASH!'},
+  slam:{wind:.9,dur:.7,hit:0,dmg:.08,n:'SLAM!'},case:{wind:.7,dur:1.2,hit:.9,dmg:.07,n:'KABOOM!'},charge:{wind:.9,dur:1.2,hit:.35,dmg:.1,n:'CHOMP!'},
+  tail:{wind:.9,dur:.7,hit:.32,dmg:.08,n:'TAIL SWIPE!'},hands:{wind:.9,dur:1.1,hit:.75,dmg:.08,n:'GRABBED!'},
+  laser:{wind:.9,dur:1,hit:.5,dmg:.08,n:'LASER!'},missiles:{wind:.7,dur:1.3,hit:1,dmg:.08,n:'MISSILES!'},fire:{wind:1,dur:1.1,hit:.45,dmg:.09,n:'FIRE BREATH!'}};
+function bossThink(b,dt){
+  const charging=b.z>17;
+  if(!b.atk){
+    b.x+=clamp(LANES[G.x<0?0:1]-b.x,-1,1)*dt*.9;b.lane=b.x<0?0:1;
+    if(b.z>3.2)b.z-=(charging?7.5:1.1+G.stage*.03)*dt;
+    if(b.z<16&&!G.lost){b.cool-=dt;if(b.cool<=0)startMove(b);}
+    return;}
+  const a=b.atk,A=ATK[a.type];a.t+=dt;
+  if(!a.rel){if(a.t>=a.wind){a.rel=1;a.rt=0;releaseMove(b,a);}return;}
+  a.rt+=dt;
+  if(a.type==='charge'){const L=Math.min(1,a.rt/.35),back=Math.max(0,(a.rt-.45)/.75);b.x+=(LANES[a.lane]-b.x)*Math.min(1,dt*14);
+    b.z=a.rt<.45?a.z0+(1.1-a.z0)*L*L:1.1+(a.z0-1.1)*Math.min(1,back);if(rand()<.5)fx({k:'smoke',x:b.x+rr(-.3,.3),z:b.z,y:.1,vy:.6,g:0,l:.5,sz:1,fixed:1});}
+  if(A.hit!=null&&!a.hit&&a.rt>=A.hit)moveLands(b,a);
+  if(a.rt>=A.dur){b.atk=null;b.cool=rr(1.1,1.9)*Math.max(.6,1-G.stage*.02);b.ph=b.ph||0;}
+}
+function startMove(b){const M=MOVES[b.K.k],list=b.z<=6?M.near:M.far,type=list[(b.nMove=(b.nMove||0)+1)%list.length];
+  b.atk={type,lane:G.x<0?0:1,t:0,wind:ATK[type].wind,z0:b.z};
+  if(!G.dodgeTip){G.dodgeTip=1;hint('Red lane = DANGER! Switch lanes to dodge!',3000);}
+  if(type==='roar'||type==='fire')SFX.roar();}
+function releaseMove(b,a){const L=LANES[a.lane],K=b.K;
+  if(a.type==='wave'||a.type==='roar'){G.shocks.push({x:L,z:b.z-.4,r:0,n:ATK[a.type].n,dmg:ATK[a.type].dmg});SFX.boom();G.shake=Math.max(G.shake,.25);a.hit=1;}
+  else if(a.type==='stomp'||a.type==='slam'){G.shake=.5;SFX.boom();fx({k:'ring',x:L,z:1.2,l:.5,sz:2.4,fixed:1});
+    for(let i=0;i<10;i++)fx({x:L+rr(-.4,.4),z:rr(.4,2),y:.1,vx:rr(-1,1),vz:rr(-.5,.5),vy:rr(2,4),g:9,l:.7,c:pick(['#6b6f78','#8a8f98','#4a4e56']),sz:rr(.05,.1),rot:rand()*6,fixed:1});
+    G.cracks=(G.cracks||[]).concat([{x:L,z:1.2,l:1.4,seed:(rand()*1e5)|0}]);}
+  else if(a.type==='case'||a.type==='missiles'){const n=a.type==='case'?3:5,T=a.type==='case'?.85:.95;
+    for(let i=0;i<n;i++)G.proj.push({k:a.type,x0:b.x+rr(-.15,.15),z0:b.z-.3,h0:K.h*.75,x1:L+rr(-.3,.3),z1:rr(.3,1.3),t:-i*.05,T,peak:a.type==='case'?2.4:3.4});SFX.boom();}
+  else if(a.type==='fire')noise(.9,700,.14);
+  else if(a.type==='laser')tone(900,.6,'sawtooth',.05,240);
+  else if(a.type==='charge'){SFX.roar();G.shake=.3;}
+  else if(a.type==='hands'){G.shake=.3;SFX.boom();}
+  else if(a.type==='tail')noise(.4,500,.12);
+}
+function moveLands(b,a){a.hit=1;const A=ATK[a.type];
+  if(a.type==='tail'||a.type==='charge'){G.shake=.45;SFX.boom();}
+  if(G.lost||!G.army)return;
+  if(Math.abs(LANES[a.lane]-G.x)<.5){const n=Math.max(2,Math.ceil(G.army*A.dmg));loseSoldiers(n);G.shake=Math.max(G.shake,.4);G.fl.push({x:G.x,z:1.5,y:1.3,txt:A.n+' -'+n.toLocaleString(),l:1.1,big:1,bad:1});}
+  else G.fl.push({x:G.x,z:1.5,y:1.3,txt:'DODGED!',l:.8,big:1});}
+// when the boss wins, he finishes with his best move and gloats
+function bossFinale(){const b=G.boss;if(!b)return;b.atk={type:MOVES[b.K.k].fin,lane:G.x<0?0:1,t:0,wind:.35,z0:b.z,fin:1};G.endT=3.6;banner(b.K.n+'<br>WINS!','Upgrade your squad and try again!',2600);}
+
+/* ---- drawing the moves ---- */
+function bossHead(b){const s=PS(b.z),h=H0*b.K.h*s,K=b.K.k,up=K==='dino'?.78:K==='kaiju'?.9:.92;return[SX(b.x,b.z),SY(b.z)-h*up,h,s];}
+// a point along the lane: u=0 at the boss, 1 at your squad; it drops from his mouth to the ground
+function lanePt(b,L,u,zEnd,h0){const z=b.z-.3+((zEnd)-(b.z-.3))*u,x=b.x+(L-b.x)*Math.min(1,u*1.6),h=h0*Math.pow(1-u,1.6);return[SX(x,z),SY(z)-h*H0*PS(z),PS(z),z,x];}
+function drawMoves(){
+  const b=G.boss,c=cx;
+  for(const k of (G.cracks||[])){const s=PS(k.z),x=SX(k.x,k.z),y=SY(k.z);let sd=k.seed;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    c.globalAlpha=Math.min(1,k.l);c.strokeStyle='rgba(30,28,30,.8)';c.lineWidth=Math.max(1.5,3*s);c.beginPath();
+    for(let i=0;i<6;i++){let px=x,py=y;c.moveTo(px,py);const ang=i/6*TAU+R();for(let j=0;j<4;j++){px+=Math.cos(ang+(R()-.5))*RW*.08*s;py+=Math.sin(ang+(R()-.5))*RW*.03*s;c.lineTo(px,py);}}c.stroke();c.globalAlpha=1;}
+  for(const p of (G.proj||[])){if(p.t<0)continue;const u=Math.min(1,p.t/p.T),x=p.x0+(p.x1-p.x0)*u,z=p.z0+(p.z1-p.z0)*u,h=p.h0*(1-u)+4*p.peak*u*(1-u),s=PS(z),sx=SX(x,z),sy=SY(z)-h*H0*s,r=H0*s*.18;
+    c.save();c.translate(sx,sy);
+    if(p.k==='case'){c.rotate(p.t*9);rr2(c,-r,-r*.7,r*2,r*1.4,r*.2);c.fillStyle=cylV(c,-r*.7,r*.7,'#6b4424');c.fill();c.fillStyle='#d8b040';c.fillRect(-r*.15,-r*.7,r*.3,r*1.4);c.strokeStyle='#3a2414';c.lineWidth=Math.max(1,r*.15);c.beginPath();c.arc(0,-r*.7,r*.35,Math.PI,TAU);c.stroke();}
+    else{const u2=Math.min(1,u+.03),x2=p.x0+(p.x1-p.x0)*u2,z2=p.z0+(p.z1-p.z0)*u2,h2=p.h0*(1-u2)+4*p.peak*u2*(1-u2),s2=PS(z2),ang=Math.atan2(SY(z2)-h2*H0*s2-sy,SX(x2,z2)-sx+.001);c.rotate(ang);cap(c,-r*1.6,0,r*.4,r*1.2,0,r*.35,'#d6dde6');c.fillStyle='#e8402a';c.beginPath();c.moveTo(r*1.2,-r*.35);c.lineTo(r*1.9,0);c.lineTo(r*1.2,r*.35);c.closePath();c.fill();
+      c.globalCompositeOperation='lighter';c.drawImage(FXS.gO,-r*3.2,-r*1.1,r*2.2,r*2.2);c.globalCompositeOperation='source-over';}
+    c.restore();}
+  if(!b||!b.atk)return;
+  const a=b.atk,L=LANES[a.lane],K=b.K.k,[hx,hy,bh,bs]=bossHead(b);
+  if(!a.rel){ // wind-up glow on the boss
+    const p=Math.min(1,a.t/a.wind);c.globalCompositeOperation='lighter';c.globalAlpha=.4+.6*p;
+    const g=K==='kaiju'?'gB':K==='robot'?'gR':K==='zombie'?'gG':K==='dino'?'gO':'gY',sz=bh*(K==='kaiju'?.9:.5)*(.6+p*.6);
+    c.drawImage(FXS[g],hx-sz/2,hy-sz/2+(K==='kaiju'?bh*.08:0),sz,sz);c.globalAlpha=1;c.globalCompositeOperation='source-over';return;}
+  const rt=a.rt,A=ATK[a.type];
+  if(a.type==='fire'){const grow=Math.min(1,rt/A.hit),fade=Math.max(0,1-(rt-A.dur+.3)/.3),n=34;c.globalCompositeOperation='lighter';
+    for(let i=n;i>=0;i--){const u=i/n*grow,[x,y,s]=lanePt(b,L,u,.4,b.K.h*.85),j=Math.sin(G.t*37+i*1.7),w=H0*s*(.45+u*1.5)*(.85+.3*j);c.globalAlpha=.8*fade;c.drawImage(FXS.fire,x-w/2+j*w*.08,y-w/2,w,w);
+      if(i%3===0){const q=w*.45;c.globalAlpha=.7*fade;c.drawImage(FXS.gY,x-q/2,y-q/2,q,q);}}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';if(rand()<.6)fx({k:'smoke',x:L+rr(-.3,.3),z:rr(.4,2.5),y:.4,vy:1.2,g:0,l:.7,sz:1.2,fixed:1,img:'2'});
+    if(grow>=1&&rand()<.5)fx({k:'fire',x:L+rr(-.35,.35),z:rr(.3,1.4),y:.2,l:.35,sz:1,add:1,fixed:1});}
+  else if(a.type==='laser'){const go=Math.min(1,rt/A.hit),fade=Math.max(0,1-(rt-A.dur+.25)/.25),zt=(b.z-1)+(.35-(b.z-1))*go;c.globalCompositeOperation='lighter';
+    for(const q of[-1,1]){const ex=hx+q*bh*.05,ey=hy+bh*.01,tx=SX(L+q*.08,zt),ty=SY(zt);c.strokeStyle='rgba(255,60,40,'+.35*fade+')';c.lineWidth=Math.max(6,bh*.07);c.lineCap='round';c.beginPath();c.moveTo(ex,ey);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle='rgba(255,240,230,'+.95*fade+')';c.lineWidth=Math.max(2,bh*.018);c.stroke();const gs=H0*PS(zt)*.8;c.drawImage(FXS.gR,tx-gs/2,ty-gs/2,gs,gs);}
+    c.globalCompositeOperation='source-over';c.fillStyle='rgba(40,20,20,'+.35*fade+')';poly(c,gq(L-.1,b.z-1,L+.1,zt));c.fill();if(rand()<.5)fx({k:'smoke',x:L+rr(-.1,.1),z:zt,y:.1,vy:1,g:0,l:.5,sz:.6,fixed:1});}
+  else if(a.type==='tail'){const sw=Math.min(1,rt/(A.dur*.8)),ang=-1+2*sw,side=a.lane?1:-1;c.globalAlpha=Math.max(0,1-(rt-A.dur+.15)/.15);
+    const base=[b.x,b.z-.2,b.K.h*.25],tip=[L+ang*.75*side,.7,.25],ctl=[(b.x+L)/2-side*.9,(b.z+.7)/2,.6],col=K==='dino'?'#6b7a3e':'#40464e';
+    for(let i=0;i<=16;i++){const u=i/16,x=(1-u)*(1-u)*base[0]+2*u*(1-u)*ctl[0]+u*u*tip[0],z=(1-u)*(1-u)*base[1]+2*u*(1-u)*ctl[1]+u*u*tip[1],h=(1-u)*(1-u)*base[2]+2*u*(1-u)*ctl[2]+u*u*tip[2],s=PS(z),r=H0*s*(.42-.3*u);orb(c,SX(x,z),SY(z)-h*H0*s,r,r*.8,col);
+      if(K==='kaiju'&&i%3===0&&u<.9){c.fillStyle='#cfdde4';const px=SX(x,z),py=SY(z)-h*H0*s-r*.7;c.beginPath();c.moveTo(px-r*.35,py+r*.2);c.lineTo(px,py-r*.6);c.lineTo(px+r*.35,py+r*.2);c.closePath();c.fill();}}
+    c.globalAlpha=1;if(rand()<.6)fx({k:'smoke',x:tip[0],z:.7,y:.1,vy:.8,g:0,l:.5,sz:.9,fixed:1});}
+  else if(a.type==='hands'){const n=8,zA=b.z-1.2,zB=.45;for(let i=n-1;i>=0;i--){const u=i/(n-1),z=zA+(zB-zA)*u,t0=u*A.hit,k=Math.max(0,Math.min(1,(rt-t0)/.18)),out=Math.max(0,1-(rt-A.dur+.2)/.2);if(k<=0)continue;
+      const s=PS(z),x=SX(L+(i%2?.18:-.18),z),y=SY(z),r=H0*s;c.fillStyle='rgba(30,22,16,.85)';c.beginPath();c.ellipse(x,y,r*.28,r*.08,0,0,TAU);c.fill();
+      const up=r*.45*k*out;if(up<1)continue;c.strokeStyle='rgba(20,15,10,.8)';c.lineWidth=Math.max(1,r*.02);c.beginPath();for(const q of[-1,1]){c.moveTo(x+q*r*.1,y);c.lineTo(x+q*r*.32,y+q*r*.04);}c.stroke();
+      cap(c,x,y+r*.02,r*.12,x+r*.05,y-up,r*.1,'#7f9a6c');cap(c,x+r*.05,y-up,r*.11,x+r*.07,y-up-r*.12,r*.12,'#93ad80');
+      for(let f=-1.5;f<=1.5;f++)cap(c,x+r*.07+f*r*.06,y-up-r*.18,r*.04,x+r*.07+f*r*.09,y-up-r*.34,r*.034,'#93ad80');cap(c,x-r*.04,y-up-r*.08,r*.04,x-r*.15,y-up-r*.2,r*.034,'#93ad80');
+      if(k<1&&rand()<.3)fx({x:L,z,y:.1,vy:rr(1,2.5),vx:rr(-.5,.5),g:9,l:.5,c:'#5a4632',sz:.05,fixed:1});}}
 }
 
 /* ================= drawing ================= */
@@ -1119,14 +1214,19 @@ function drawShock(w){const c=cx,s=PS(w.z),x=SX(w.x,w.z),y=SY(w.z),rx=RW*.42*s,r
   c.strokeStyle='rgba(255,230,160,.9)';c.lineWidth=Math.max(1,3*s);c.beginPath();c.ellipse(x,y,rx*.9,ry*.85,0,Math.PI,TAU);c.stroke();
   if(rand()<.5)fx({k:'smoke',x:w.x+rr(-.35,.35),z:w.z,y:.15,vy:.8,g:0,l:.5,sz:.8,fixed:1});}
 // a red strip down the boss's lane right before he attacks it
-function drawDanger(b){const warn=b.z>3.2?(b.z<16&&b.wave<.75?1-b.wave/.75:0):(b.smash<.7?1-b.smash/.7:0);if(warn<=0)return;
-  const c=cx,lx=LANES[b.lane||0],z1=Math.min(b.z,16),a=(.18+.22*Math.abs(Math.sin(G.t*14)))*Math.min(1,warn*1.6);
-  c.fillStyle='rgba(255,40,40,'+a+')';poly(c,gq(lx-.47,z1,lx+.47,-.5));c.fill();
-  c.strokeStyle='rgba(255,90,70,'+Math.min(1,a*2.5)+')';c.lineWidth=3;c.beginPath();for(const e of[-.47,.47]){const p1=P3(lx+e,z1,0),p2=P3(lx+e,-.5,0);c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);}c.stroke();}
+function drawDanger(b){const a=b.atk;if(!a||a.rel||a.fin)return;const warn=Math.min(1,a.t/a.wind);
+  const c=cx,lx=LANES[a.lane],z1=Math.min(b.z,16),al=(.2+.25*Math.abs(Math.sin(G.t*14)))*Math.min(1,.3+warn);
+  c.fillStyle='rgba(255,40,40,'+al+')';poly(c,gq(lx-.47,z1,lx+.47,-.5));c.fill();
+  c.strokeStyle='rgba(255,90,70,'+Math.min(1,al*2.5)+')';c.lineWidth=3;c.beginPath();for(const e of[-.47,.47]){const p1=P3(lx+e,z1,0),p2=P3(lx+e,-.5,0);c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);}c.stroke();}
 function drawBoss(b){
   const c=cx,s=PS(b.z),x=SX(b.x,b.z),y=SY(b.z),K=b.K||BOSSES[0],h=H0*K.h*s,hit=false;
   c.drawImage(FXS.shadow,x-h*.36,y-h*.06,h*.72,h*.12);
-  spr(c,'boss_'+K.k,((b.ph*.8*8)|0)%8,x,y,h,hit);
+  const a=b.atk;let ox=0,oy=0,sx2=1,sy2=1;
+  if(a&&!a.rel){const p=Math.min(1,a.t/a.wind);ox=(rand()-.5)*4*p;
+    if(a.type==='stomp'||a.type==='slam'||a.type==='hands')oy=-h*.12*Math.sin(p*Math.PI/2);
+    else if(a.type==='charge'){sx2=1+.06*p;sy2=1-.07*p;}else{sx2=1+.03*p;sy2=1+.03*p;}}
+  else if(a&&a.rel&&(a.type==='stomp'||a.type==='slam'||a.type==='hands')&&a.rt<.2){sy2=1-.08*(1-a.rt/.2);sx2=1+.06*(1-a.rt/.2);}
+  c.save();c.translate(x+ox,y+oy);c.scale(sx2,sy2);spr(c,'boss_'+K.k,((b.ph*.8*8)|0)%8,0,0,h,hit);c.restore();
   const bw=Math.min(VW*.72,420),bx=VW/2-bw/2,by=92;
   c.fillStyle='rgba(0,0,0,.55)';rr2(c,bx-3,by-3,bw+6,22,11);c.fill();const hg=c.createLinearGradient(0,by,0,by+16);hg.addColorStop(0,'#ff7a6a');hg.addColorStop(1,'#d82020');c.fillStyle=hg;rr2(c,bx,by,Math.max(16,bw*Math.max(0,b.hp/b.max)),16,8);c.fill();
   numText(K.n+'  '+short(b.hp),VW/2,by+8,15,'#fff');
@@ -1184,7 +1284,7 @@ function draw(t){
   if(G.boss&&!G.cleared)list.push({z:ZE+5,f:()=>drawDanger(G.boss)});
   list.push({z:.2,f:()=>drawSquad(fm)});
   list.sort((a,b)=>b.z-a.z);for(const q of list)q.f();
-  drawBullets();drawFx();
+  drawMoves();drawBullets();drawFx();
   for(const f of G.fl){const s=PS(f.z),x=SX(f.x,f.z),y=SY(f.z)-f.y*H0*s;c.globalAlpha=Math.min(1,f.l*2);numText(f.txt,x,y,(f.big?H0*.5:f.dmg?H0*.34:H0*.3)*Math.max(.6,s),f.bad?'#ff8a8a':f.dmg?'#fff3c4':f.big?'#7fd0ff':'#ffd23d',f.bad);c.globalAlpha=1;}
   c.restore();
   c.drawImage(VIG,0,0,VW,VH);
