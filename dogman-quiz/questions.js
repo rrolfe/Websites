@@ -177,12 +177,34 @@ var BIG = [
  {"id":"g17","q":"What if Petey’s clone had come out evil, just like he wanted?","a":["Petey might never have learned to be kind","Dog Man might never have become a cop","Flippy might never have become smart","Greg might never have met Officer Knight"],"w":"The other three happened before the clone. One “mistake” changed the rest of the series!"}
 ];
 
-/* Sing-it stage: he sings from memory, a grown-up listens */
+/* Sing-it stage: the game listens. kw = single words that show it is the right song, need = how many.
+   loose = no sure words, so enough singing counts. */
 var SONGS = [
- {"id":"s1","b":13,"q":"Big Jim’s wake-up song, “Wakey Wakey.” Loud enough to wake Grampa!"},
- {"id":"s2","b":11,"q":"The “Friendly Friends” song that Piggy can’t stand."},
- {"id":"s3","b":12,"q":"What Li’l Petey and Molly sang at the wedding."},
- {"id":"s4","b":14,"q":"The silly song that goes to the tune of “The Twelve Days of Christmas.”"},
- {"id":"s5","b":10,"q":"One of the songs Li’l Petey and Molly used to interrupt Petey’s interview."}
+ {"id":"s1","b":13,"q":"Big Jim’s wake-up song, “Wakey Wakey.” Loud enough to wake Grampa!","kw":["wakey","wake","waking","wiki"],"need":1},
+ {"id":"s2","b":11,"q":"The “Friendly Friends” song that Piggy can’t stand.","kw":["friendly","friends","friend"],"need":1},
+ {"id":"s3","b":12,"q":"What Li’l Petey and Molly sang at the wedding.","loose":1},
+ {"id":"s4","b":14,"q":"The silly song that goes to the tune of “The Twelve Days of Christmas.”","kw":["day","days","first","second","third","fourth","fifth","christmas","twelve","two","three","four","five"],"need":2},
+ {"id":"s5","b":10,"q":"One of the songs Li’l Petey and Molly used to interrupt Petey’s interview.","loose":1}
 ];
-if (typeof module !== "undefined") module.exports = {BOOKS:BOOKS,CLUES:CLUES,BIG:BIG,SONGS:SONGS};
+
+/* Poem time: brand-new "Roses are red" poems written for this quiz, one per book (not from the books).
+   These are extra: they earn bones but do not change how full the monster is. */
+var POEMS = [
+ {"id": "p1", "b": 1, "v": ["Roses are red,", "this lunch has gone wrong.", "A mob of small ____", "is marching along!"], "a": ["hot dogs", "meatballs", "pickles", "burritos"], "w": "Tiny, angry, and covered in mustard."},
+ {"id": "p2", "b": 2, "v": ["Roses are red,", "that fishbowl looks wet.", "Watch out for Flippy,", "the world’s smartest ____!"], "a": ["pet", "jet", "net", "vet"], "w": "All four words rhyme, but only one was a present for Chief."},
+ {"id": "p3", "b": 3, "v": ["Roses are red,", "said Petey, “Oh, no!", "I wanted a grown-up.", "This kitten must ____!”"], "a": ["grow", "throw", "snow", "mow"], "w": "He hoped for a full-size Petey and got a little one."},
+ {"id": "p4", "b": 4, "v": ["Roses are red,", "that nanny’s a fake!", "It’s ____ in a costume,", "for goodness’ sake!"], "a": ["Petey", "Grampa", "Chief", "Flippy"], "w": "Nice accent, Petey."},
+ {"id": "p5", "b": 5, "v": ["Roses are red,", "that dino looks grim.", "Paint it up like a ____", "and Dog Man grabs him!"], "a": ["squirrel", "skunk", "football", "flower"], "w": "Cat Kid knew just what a dog can’t resist."},
+ {"id": "p6", "b": 6, "v": ["Roses are red,", "the clay beast is beat!", "Dog Man just saw him", "as something to ____."], "a": ["eat", "heat", "seat", "greet"], "w": "Heating clay might work too, but that is not how Dog Man does things."},
+ {"id": "p7", "b": 7, "v": ["Roses are red,", "he’s brave, he stands tall,", "but now he runs off", "when he sees a small ____."], "a": ["ball", "wall", "hall", "mall"], "w": "His training worked a little TOO well."},
+ {"id": "p8", "b": 8, "v": ["Roses are red,", "that’s my chair! That’s my bear!", "SMASH goes the Fairy.", "“There! Now it’s all ____!”"], "a": ["fair", "hair", "rare", "square"], "w": "Is it really, though?"},
+ {"id": "p9", "b": 9, "v": ["Roses are red,", "he can’t bark, that is that.", "To win back his job", "he must act like a ____."], "a": ["cat", "bat", "rat", "gnat"], "w": "Meow. I mean, woof. I mean, MEOW."},
+ {"id": "p10", "b": 10, "v": ["Roses are red,", "don’t laugh, leave him alone!", "There’s an umbrella", "inside of that ____."], "a": ["cone", "phone", "bone", "throne"], "w": "It’s the Cone of Destiny!"},
+ {"id": "p11", "b": 11, "v": ["Roses are red,", "dogs can come in! Wow!", "She fixed the word NO", "and made it say ____."], "a": ["NOW", "NOT", "NOD", "NOSE"], "w": "NOT and NOD also add one letter, but only NOW lets the dogs in. It rhymes with “wow,” too."},
+ {"id": "p12", "b": 12, "v": ["Roses are red,", "the wedding bells chime.", "Chief marries ____.", "And it’s about time!"], "a": ["Nurse Lady", "Sarah Hatoff", "Maude", "Grace"], "w": "Maude only caught the hat."},
+ {"id": "p13", "b": 13, "v": ["Roses are red,", "forget lasers and slugs.", "The way to beat Cuties", "is giving them ____."], "a": ["hugs", "mugs", "rugs", "bugs"], "w": "Their first weakness! The second one is slobberier."},
+ {"id": "p14", "b": 14, "v": ["Roses are red,", "the cure’s on its way.", "It’s raining down ____", "all over today!"], "a": ["cupcakes", "pancakes", "milkshakes", "snowflakes"], "w": "Maple banana. Grampa missed out."},
+ {"id": "p15", "b": 15, "v": ["Roses are red,", "the night sky is dark.", "Let’s rescue Nurse Lady", "aboard the Space ____!"], "a": ["Shark", "Park", "Lark", "Bark"], "w": "Hold on tight, Petey is driving."},
+ {"id": "p16", "recite": 1, "q": "Your turn! Say a “Roses are red” poem from the Dog Man books by heart. The wedding one counts!", "kw": ["roses", "red", "violets", "blue"], "need": 2}
+];
+if (typeof module !== "undefined") module.exports = {BOOKS:BOOKS,CLUES:CLUES,BIG:BIG,SONGS:SONGS,POEMS:POEMS};

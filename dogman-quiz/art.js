@@ -21,6 +21,7 @@ var ICON = (function(){
   brain:'<path d="M23 8c-7-5-13 1-12 6-7 1-8 9-4 13-3 7 4 12 9 10 2 5 7 4 7 1zM25 8c7-5 13 1 12 6 7 1 8 9 4 13 3 7-4 12-9 10-2 5-7 4-7 1z" fill="#ff9ecb" '+s+'/><path d="M13 18c3 0 5 2 5 4M35 18c-3 0-5 2-5 4M13 30c2-1 4-1 5 1M35 30c-2-1-4-1-5 1" fill="none" '+s+'/>',
   mic:'<rect x="16" y="4" width="16" height="25" rx="8" fill="#ff5a3c" '+s+'/><path d="M9 21c0 20 30 20 30 0M24 36v8M16 44h16" fill="none" '+s+'/>',
   pencil:'<path d="M8 40l3-11L34 6l8 8-23 23z" fill="#ffd21f" '+s+'/><path d="M8 40l3-11 8 8zM29 11l8 8" fill="#f6dcb5" '+s+'/>',
+  rose:'<path d="M24 26v18M24 37c-8 1-12-3-12-8 7 0 11 3 12 8zM24 41c7 0 11-3 11-8-6 0-10 3-11 8z" fill="#36b34a" '+s+'/><path d="M11 9c4 2 6-5 13-5s9 7 13 5c1 11-4 19-13 19S10 20 11 9z" fill="#f0432b" '+s+'/><path d="M17 13c2 6 12 6 14 0M19 20c3 2 7 2 10 0" fill="none" '+s+'/>',
   star:'<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd21f" '+s+'/>',
   flame:'<path d="M25 3c2 9 14 14 12 28-1 8-8 14-14 14S10 39 10 31c0-7 5-9 6-15 4 2 5 5 5 8 4-5 6-13 4-21z" fill="#ff7a1f" '+s+'/><path d="M24 41c-8-1-6-9 0-14 5 5 7 13 0 14z" fill="#ffd21f"/>',
   gift:'<path d="M7 20h34v24H7z" fill="#36b34a" '+s+'/><path d="M4 13h40v9H4z" fill="#58d06c" '+s+'/><path d="M21 13h6v31h-6z" fill="#ffd21f" '+s+'/><path d="M24 13C12 12 13 2 19 4c4 2 5 9 5 9s1-7 5-9c6-2 7 8-5 9z" fill="#ffd21f" '+s+'/>',

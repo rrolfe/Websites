@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 /* ---------- data set-up ---------- */
-var PTS={core:10,stretch:25,report:30,clue:10,big:25,song:20,finish:20};
+var PTS={core:10,stretch:25,report:30,clue:10,big:25,song:20,poem:15,finish:20};
 var KEY='maxs-dogman-quiz-v1';
 var ALL={},UNITS=0,GROUPS=[];
 BOOKS.forEach(function(b){
@@ -16,23 +16,29 @@ BIG.forEach(function(g){g.k='big';ALL[g.id]=g;});
 SONGS.forEach(function(s){s.k='song';ALL[s.id]=s;});
 GROUPS.push({c:'#12b3a6',ids:CLUES.map(id)},{c:'#ff8fb3',ids:BIG.map(id)},{c:'#ffd21f',ids:SONGS.map(id)});
 function id(x){return x.id;}
-UNITS=Object.keys(ALL).length;
+var MAIN=Object.keys(ALL);UNITS=MAIN.length;
+/* poems are extra, so adding them never makes the monster less full */
+POEMS.forEach(function(p){if(p.recite)p.k='song';else{p.k='poem';p.q='Which word is missing?';p.book=byN(p.b);}ALL[p.id]=p;});
 
 var RANKS=[[0,'Rookie Reader'],[.15,'Page Turner'],[.35,'Clue Sniffer'],[.55,'Super Sleuth'],[.8,'Book Boss'],[1,'Dog Man Expert']];
 var WEAR=[{id:'bow',n:'Bow tie',p:60},{id:'party',n:'Party hat',p:100},{id:'shades',n:'Cool shades',p:150},{id:'board',n:'Skateboard',p:220},{id:'crown',n:'Royal crown',p:400}];
 var PRIZES=[{n:'Pick tonight’s dessert',p:100},{n:'30 extra minutes of game time',p:200},{n:'Dad plays any game you pick',p:250},{n:'Movie night, and you choose the movie',p:400},{n:'A new pack of cards',p:800},{n:'A new book of your choice',p:1200}];
 
 /* ---------- saving ---------- */
-var S={bones:0,ok:{},seen:{},miss:{},rep:{},wear:{},own:{},tix:[],name:'',prizes:PRIZES,st:{},rank:0,best:0,run:0,mute:false,first:{}};
-try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw)for(var k in S)if(raw[k]!==undefined)S[k]=raw[k];}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S={bones:0,ok:{},seen:{},miss:{},rep:{},wear:{},own:{},tix:[],name:'',prizes:PRIZES,st:{},rank:0,best:0,run:0,mute:false,first:{},kw:{}};
+/* KEY must never change: it is where Max's progress lives. A spare copy covers a damaged save. */
+function load(k){try{var r=JSON.parse(localStorage.getItem(k)||'null');return r&&r.ok?r:null;}catch(e){return null;}}
+(function(){var raw=load(KEY),spare=load(KEY+'-spare'),k;
+  if(raw){try{localStorage.setItem(KEY+'-spare',JSON.stringify(raw));}catch(e){}}else raw=spare;
+  if(raw)for(k in S)if(raw[k]!==undefined)S[k]=raw[k];})();
+function save(){try{var t=JSON.stringify(S);localStorage.setItem(KEY,t);localStorage.setItem(KEY+'-spare',t);}catch(e){}}
 
 /* ---------- helpers ---------- */
 var app=document.getElementById('app'),over=document.getElementById('over');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function done(ids){return ids.filter(function(i){return S.ok[i];}).length;}
-function frac(){return done(Object.keys(ALL))/UNITS;}
+function frac(){return done(MAIN)/UNITS;}
 function rankI(){var f=frac(),r=0;RANKS.forEach(function(x,i){if(f>=x[0]-1e-9)r=i;});return r;}
 function mName(){return S.name||'Gulp';}
 function monster(mood,cls,wear){
@@ -47,7 +53,7 @@ function snd(kind){
   }catch(e){}
 }
 function speak(t){try{var sy=window.speechSynthesis;sy.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;sy.speak(u);}catch(e){}}
-function hush(){try{window.speechSynthesis.cancel();}catch(e){}}
+function hush(){Sing.stop();try{window.speechSynthesis.cancel();}catch(e){}}
 function bones(n){S.bones+=n;save();var el=document.getElementById('bones');if(el)el.textContent=S.bones;}
 function bar(title){
   return '<div class="bar"><button class="pill" data-go="home">Bookshelf</button><div class="grow"></div>'
@@ -77,6 +83,7 @@ function stickers(){
     {id:'clue',icon:'search',c:'#12b3a6',n:'Case cracker',how:'Solve every Which Book? clue',ok:done(CLUES.map(id))===CLUES.length},
     {id:'brain',icon:'brain',c:'#d9c8ff',n:'Big brain',how:'Finish all the Big Brain questions',ok:done(BIG.map(id))===BIG.length},
     {id:'mic',icon:'mic',c:'#ffb3a3',n:'Rock star',how:'Sing all 5 songs',ok:done(SONGS.map(id))===SONGS.length},
+    {id:'poet',icon:'rose',c:'#c9f2c0',n:'Poet',how:'Finish all the poems',ok:done(POEMS.map(id))===POEMS.length},
     {id:'pen',icon:'pencil',c:'#bfeaff',n:'Author',how:'Do 5 book reports',ok:reps>=5},
     {id:'perf',icon:'star',c:'#8be39a',n:'Perfect book',how:'All 5 right on the first try',ok:perfect},
     {id:'hot',icon:'flame',c:'#fff3b8',n:'On fire',how:'10 right in a row',ok:S.best>=10},
@@ -100,7 +107,7 @@ function checkAwards(){
 
 /* ---------- home ---------- */
 function home(){
-  var f=frac(),r=rankI(),nx=RANKS[r+1],need=nx?Math.max(1,Math.ceil(nx[0]*UNITS-1e-9)-done(Object.keys(ALL))):0;
+  var f=frac(),r=rankI(),nx=RANKS[r+1],need=nx?Math.max(1,Math.ceil(nx[0]*UNITS-1e-9)-done(MAIN)):0;
   var fresh=f===0;
   var shelf=BOOKS.map(function(b){
     var d=b.qs.map(function(q){return S.ok[q.id];}),all=d.every(Boolean)&&S.ok[b.r.id];
@@ -112,7 +119,8 @@ function home(){
   +'<div class="posters">'
   +poster('clues','search','Which book?','We tell you what happened. You name the book.',done(CLUES.map(id)),CLUES.length)
   +poster('big','brain','Big Brain','Questions about ALL the books at once. Worth more!',done(BIG.map(id)),BIG.length)
-  +poster('songs','mic','Sing it!','Remember the words? Sing for a grown-up.',done(SONGS.map(id)),SONGS.length)
+  +poster('songs','mic','Sing it!','Remember the words? '+esc(mName())+' will listen to you sing.',done(SONGS.map(id)),SONGS.length)
+  +poster('poems','rose','Poem time','Roses are red, and one word is missing. Can you find it?',done(POEMS.map(id)),POEMS.length)
   +'</div><p class="foot">A fan quiz made for Max by his dad. Dog Man was created by Dav Pilkey. <button class="link" data-go="grown">For grown-ups</button> <a href="../">More sites</a></p></main></div></div>';
 }
 function poster(go,ic,t,p,d,n){return '<button class="poster" data-go="'+go+'">'+ICON(ic)+'<h3>'+t+'</h3><p>'+p+'</p><p class="cnt">'+d+' of '+n+' done</p></button>';}
@@ -128,6 +136,7 @@ function bookQuiz(n){
   start(left,'Book '+n+': '+b.t,'book/'+n);
 }
 function pick(list,n){var l=shuf(list.filter(function(q){return !S.ok[q.id];}));if(!l.length)l=shuf(list);return l.slice(0,n);}
+function verse(q,full){return '<p class="verse">'+q.v.map(function(l){return esc(l).replace('____',full?'<b>'+esc(q.a[0])+'</b>':'<span class="gap" aria-label="missing word"></span>');}).join('<br>')+'</p>';}
 var LINES={ask:['Feed me!','Hmm, I wonder…','I’m listening.','You know this one.','Ooh, tasty question.'],yay:['Gulp! Delicious!','CHOMP! More!','That one was juicy.','You’re good at this.','Burp. Excuse me.'],oops:['Ooh, so close.','Not that one. Think!','Try again, you’ve got this.'],show:['Now we both know!','That was a tricky one.','We’ll get it next time.']};
 function line(k){return LINES[k][Math.floor(Math.random()*LINES[k].length)];}
 function side(mood,l,hop){return '<div class="bubble">'+l+'</div>'+monster(mood,hop?'hop':'');}
@@ -136,20 +145,45 @@ var SAYB='<button class="say" data-act="say" aria-label="Read it to me"><svg vie
 function kindTag(q){
   var again=S.ok[q.id],half=S.miss[q.id];
   var p=again?0:(q.k==='report'||q.k==='song'?PTS[q.k]:(half?Math.ceil(PTS[q.k]/2):PTS[q.k]));
-  var n={core:'Question',stretch:'Stretch question',report:'Mini book report',clue:'Which book?',big:'Big Brain',song:'Sing it!'}[q.k];
+  var n={core:'Question',stretch:'Stretch question',report:'Mini book report',clue:'Which book?',big:'Big Brain',song:q.recite?'By heart':'Song',poem:'Poem time'}[q.k];
   return '<span class="kind'+(q.k==='stretch'||q.k==='big'?' stretch':'')+'">'+n+': '+(p?p+' bones':'just for fun')+'</span>';
 }
 function ask(){
-  hush();var q=Q.items[Q.i];Q.tries=0;Q.over=false;
+  hush();var q=Q.items[Q.i];Q.tries=0;Q.stried=0;Q.over=false;
   var body;
   if(q.k==='report') body='<p class="help">'+esc(q.h)+'</p><textarea id="rep" maxlength="1500" aria-label="My answer" placeholder="Type your ideas here">'+esc((S.rep[q.id]||{}).t||'')+'</textarea><button class="go" data-act="saverep">Save my report</button><button class="go alt" data-act="toldrep">I told a grown-up instead</button><p class="hint" id="msg" role="status"></p>';
-  else if(q.k==='song') body='<p class="help">Sing whatever you remember. Your grown-up decides if you nailed it.</p><button class="go" data-act="sang">Grown-up: Max nailed it!</button><button class="go alt" data-act="skip">Not yet</button>';
+  else if(q.k==='song') body='<p class="help">Tap the button and '+(q.recite?'say':'sing')+' whatever you remember. '+esc(mName())+' listens, and close is good enough.</p><div id="sing">'+singStart()+'</div>';
   else if(q.type==='order'){Q.tiles=shuf(q.o);if(Q.tiles.join()===q.o.join())Q.tiles.reverse();Q.sel=[];body='<div id="ord"></div><p class="hint" id="msg" role="status"></p><button class="go" data-act="chkord" disabled id="chk">Check my order</button><button class="go alt" data-act="clrord">Start over</button><div id="after"></div>';}
   else {Q.opts=shuf(q.a);body='<div class="ans">'+Q.opts.map(function(a,i){return '<button data-ans="'+i+'">'+esc(a)+'</button>';}).join('')+'</div><p class="hint" id="msg" role="status"></p><div id="after"></div>';}
   app.innerHTML='<div class="wrap">'+bar()+'<h2 style="font-size:24px;margin-bottom:10px">'+esc(Q.title)+'</h2>'+track()
-   +'<div class="quiz"><div class="page">'+SAYB+kindTag(q)+'<h2 class="q">'+esc(q.q)+'</h2>'+body+'</div><div class="side" id="side">'+side('ask',line('ask'))+'</div></div></div>';
+   +'<div class="quiz"><div class="page">'+SAYB+kindTag(q)+'<h2 class="q">'+esc(q.q)+'</h2>'+(q.v?verse(q):'')+body+'</div><div class="side" id="side">'+side('ask',line('ask'))+'</div></div></div>';
   if(q.type==='order')drawOrd();
   window.scrollTo(0,0);
+}
+/* singing: the monster listens, no grown-up needed */
+function singStart(again){var r=Q.items[Q.i].recite;return '<button class="go" data-act="listen">'+(again?(r?'Say it again':'Sing it again'):(r?'Start my poem':'Start singing'))+'</button><button class="go alt" data-act="skip">'+(again?'Skip for now':'Not yet')+'</button>';}
+function singSay(mood,l,hop){var el=document.getElementById('side');if(el)el.innerHTML=side(mood,l,hop);}
+function songFor(q){var own=(S.kw[q.id]||'').toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9]+/).filter(Boolean);return own.length?{kw:own,need:Math.max(1,Math.ceil(own.length/3))}:q;}
+function listen(){
+  var q=Q.items[Q.i],box=document.getElementById('sing');
+  Q.stried=Q.stried||0;box.innerHTML='<p class="hint" role="status">Getting ready. If it asks to use the microphone, tap Allow.</p>';
+  Sing.start(songFor(q),Q.stried,{
+    ready:function(){box.innerHTML='<p class="hint" role="status">'+ICON('mic')+' I’m listening. '+(q.recite?'Go!':'Sing!')+'</p><div class="ear"><i id="ear"></i></div><button class="go" data-act="sungit">I’m done</button>';singSay('ask',q.recite?'Nice and loud!':'Sing it loud!');},
+    level:function(n){var e=document.getElementById('ear');if(e)e.style.width=n+'%';},
+    end:function(r){
+      if(r.ok){sangIt(q);return;}
+      Q.stried++;snd('no');singSay('oops','I want to hear more!');
+      box.innerHTML='<p class="hint" role="status">'+(r.mode==='words'?(r.words?'I only caught '+r.words+(r.words===1?' word':' words')+'. ':'I couldn’t hear any words. '):'I didn’t hear quite enough. ')+'Get closer, be louder, and do a bit more of it.</p>'+singStart(true);
+    },
+    fail:function(why){box.innerHTML='<p class="hint" role="status">'+(why==='blocked'?'The microphone is turned off for this page. A grown-up can turn it on in the browser’s settings. Or just do it out loud, then tap below.':'This device can’t listen. Do it out loud, then tap below.')+'</p><button class="go" data-act="sang">I did it!</button><button class="go alt" data-act="skip">Not yet</button>';}
+  });
+}
+function sangIt(q){
+  var was=S.ok[q.id];if(!was){S.ok[q.id]=1;S.bones+=PTS.song;Q.earned+=PTS.song;}
+  Q.res[Q.i]='ok';save();snd('yes');singSay('yay','Bravo! Encore!',true);
+  var el=document.getElementById('bones');if(el)el.textContent=S.bones;document.querySelector('.track').outerHTML=track();
+  document.getElementById('sing').innerHTML='<div class="after"><h3>'+(was?'You still got it!':'You nailed it! +'+PTS.song+' bones')+'</h3><button class="go" data-act="next">'+(Q.i+1<Q.items.length?'Next':'Finish')+'</button></div>';
+  checkAwards();
 }
 function drawOrd(show){
   document.getElementById('ord').innerHTML='<div class="ans order">'+Q.tiles.map(function(t,i){var p=Q.sel.indexOf(i),good=show&&show[i];return '<button data-tile="'+i+'" class="'+(show?(good?'right':''):(p>=0?'sel':''))+'"'+(Q.over?' disabled':'')+'><span class="num">'+(p>=0?p+1:'')+'</span><span>'+esc(t)+'</span></button>';}).join('')+'</div>';
@@ -165,6 +199,7 @@ function grade(right){
   var el=document.getElementById('bones');if(el)el.textContent=S.bones;
   snd(right?(first?'yes':'half'):'no');
   document.getElementById('msg').textContent='';
+  if(q.v)document.querySelector('.verse').outerHTML=verse(q,true);
   document.getElementById('side').innerHTML=side(right?'yay':'ask',line(right?'yay':'show'),right);
   document.querySelector('.track').outerHTML=track();
   var a=document.getElementById('after');
@@ -203,7 +238,7 @@ function results(){
   hush();var ok=Q.res.filter(function(r){return r==='ok'||r==='half';}).length,n=Q.items.length,miss=Q.res.filter(function(r){return r==='no';}).length;
   app.innerHTML='<div class="wrap">'+bar()+'<h2 style="font-size:24px;margin-bottom:10px">'+esc(Q.title)+'</h2>'+track()+'<div class="quiz"><div class="page"><h1>'+(miss?ok+' out of '+n+'!':(n===1?'Done!':'All '+n+' right!'))+'</h1><p class="sub">'+(Q.earned?'You earned '+Q.earned+' bones. ':'')+esc(mName())+' is now '+Math.round(frac()*100)+'% full.</p>'
    +(miss?'<p>'+(miss===1?'One answer got':miss+' answers got')+' away. You can go back for '+(miss===1?'it':'them')+' any time.</p><button class="go" data-act="again">Try the ones I missed</button>':'')
-   +'<button class="go'+(miss?' alt':'')+'" data-go="home">Back to the bookshelf</button>'+(!miss&&(Q.again==='clues'||Q.again==='big')?'<button class="go alt" data-act="again">Play another round</button>':'')
+   +'<button class="go'+(miss?' alt':'')+'" data-go="home">Back to the bookshelf</button>'+(!miss&&(Q.again==='clues'||Q.again==='big'||Q.again==='poems')?'<button class="go alt" data-act="again">Play another round</button>':'')
    +'</div><div class="side">'+side('yay',miss?'Good chewing!':'I am SO full. Wait, no I’m not.',true)+'</div></div></div>';window.scrollTo(0,0);
 }
 
@@ -236,7 +271,8 @@ function grownPage(){
   page('<h1>For grown-ups</h1><p class="sub">Everything Max does is saved only in this browser, on this device.</p>'
   +'<h2 class="sec">Prizes to give</h2>'+(pend||'<p>None waiting.</p>')
   +'<h2 class="sec">Change the prizes</h2><p class="sub">Doing everything once earns up to '+maxBones()+' bones. Leave a name blank to remove that prize.</p><div id="ed">'+S.prizes.concat([{n:'',p:''}]).map(function(p){return '<div class="edit"><input value="'+esc(p.n)+'" placeholder="New prize" aria-label="Prize" maxlength="80"><input value="'+p.p+'" inputmode="numeric" placeholder="Bones" aria-label="Bones"></div>';}).join('')+'</div><button class="go" data-act="saveprizes">Save prizes</button><p class="hint" id="msg" role="status"></p>'
-  +'<h2 class="sec">Worth talking about</h2>'+(miss.length?'<p>Questions Max has missed so far:</p>'+miss.map(function(i){var q=ALL[i];return '<div class="rep"><b>'+(q.book?'Book '+q.book.n+': ':'')+esc(q.q)+'</b><p>'+esc(q.o?q.o.join(', '):q.a[0])+'</p></div>';}).join(''):'<p>No missed questions right now.</p>')
+  +'<h2 class="sec">Worth talking about</h2>'+(miss.length?'<p>Questions Max has missed so far:</p>'+miss.map(function(i){var q=ALL[i];return '<div class="rep"><b>'+(q.book?'Book '+q.book.n+': ':'')+(q.v?esc(q.v.join(' ')):esc(q.q))+'</b><p>'+esc(q.o?q.o.join(', '):q.a[0])+'</p></div>';}).join(''):'<p>No missed questions right now.</p>')
+  +'<h2 class="sec">Singing</h2><p>The quiz listens through the microphone and gives him the points if he’s close. The browser turns his singing into words, which can mean sending the sound to Apple or Google. This site never saves it. On older devices it can only tell that he sang, not which words.</p><p class="sub">To make it pickier, type a few words from a song. He’ll need about a third of them.</p>'+SONGS.map(function(q){return '<p><b>'+esc(q.q)+'</b></p><input class="fld kw" data-kw="'+q.id+'" value="'+esc(S.kw[q.id]||'')+'" placeholder="Words to listen for" maxlength="200" aria-label="Words to listen for">';}).join('')+'<button class="go" data-act="savekw">Save words</button>'
   +'<h2 class="sec">Bonus bones</h2><p>For a great book report or a good talk about a book.</p><button class="go alt" data-act="bonus">Give 25 bones</button>'
   +'<h2 class="sec">Start over</h2><p>Erases points, stickers, reports and prizes on this device.</p><button class="go alt" data-act="reset">Erase everything</button>');
 }
@@ -245,12 +281,14 @@ function maxBones(){var t=0;Object.keys(ALL).forEach(function(i){t+=PTS[ALL[i].k
 /* ---------- moving around ---------- */
 function go(h){hush();if(location.hash==='#'+h)route();else location.hash=h;}
 function route(){
+  hush();
   var h=location.hash.slice(1)||'home',p=h.split('/');Q=null;
   if(p[0]!=='grown')gate=false;
   if(p[0]==='book')bookQuiz(+p[1]);
   else if(p[0]==='clues')start(pick(CLUES,7),'Which book?','clues');
   else if(p[0]==='big'){var l=BIG.filter(function(q){return !S.ok[q.id];});start((l.length?l:BIG).slice(0,6),'Big Brain','big');}
   else if(p[0]==='songs'){var s=SONGS.filter(function(q){return !S.ok[q.id];});start(s.length?s:SONGS.slice(),'Sing it!','songs');}
+  else if(p[0]==='poems'){var o=POEMS.filter(function(q){return !S.ok[q.id];});start((o.length?o:POEMS).slice(0,8),'Poem time','poems');}
   else if(p[0]==='stickers')stickerPage();else if(p[0]==='prizes')prizePage();else if(p[0]==='reports')reportPage();else if(p[0]==='grown')grownPage();
   else {home();window.scrollTo(0,0);}
 }
@@ -275,10 +313,13 @@ function act(a,b){
   else if(a==='skip'){Q.res[Q.i]='';nextQ();}
   else if(a==='again'){route();}
   else if(a==='mute'){S.mute=!S.mute;save();b.textContent=S.mute?'Sound is off':'Sound is on';b.setAttribute('aria-pressed',S.mute);}
-  else if(a==='say'){var q=Q.items[Q.i],t=q.q;if(Q.opts&&q.a)t+=' … '+Q.opts.join('. … Or: ')+'.';speak(t);}
+  else if(a==='say'){var q=Q.items[Q.i],t=q.v?q.v.join(' ').replace('____','blank')+' … '+q.q:q.q;if(Q.opts&&q.a)t+=' … '+Q.opts.join('. … Or: ')+'.';speak(t);}
   else if(a==='saverep')report('typed');
   else if(a==='toldrep')report('told');
-  else if(a==='sang'){var s=Q.items[Q.i];if(!S.ok[s.id]){S.ok[s.id]=1;S.bones+=PTS.song;Q.earned+=PTS.song;}Q.res[Q.i]='ok';snd('yes');checkAwards();nextQ();}
+  else if(a==='sang')sangIt(Q.items[Q.i]);
+  else if(a==='listen')listen();
+  else if(a==='sungit')Sing.finish();
+  else if(a==='savekw'){[].forEach.call(document.querySelectorAll('[data-kw]'),function(i){var v=i.value.trim();if(v)S.kw[i.dataset.kw]=v;else delete S.kw[i.dataset.kw];});save();b.textContent='Saved';}
   else if(a==='chkord')checkOrder();
   else if(a==='clrord'){Q.sel=[];document.getElementById('chk').disabled=true;document.getElementById('msg').textContent='';drawOrd();}
   else if(a==='name'){pop(monster('')+'<h2>What’s his name?</h2><input class="fld" id="mn" maxlength="14" value="'+esc(S.name)+'" aria-label="Monster name"><br><button class="go" data-act="savename">Save</button>');}
@@ -288,7 +329,7 @@ function act(a,b){
   else if(a==='gate'){var g=document.getElementById('gate');if(+g.value===+g.dataset.v){gate=true;grownPage();}else document.getElementById('msg').textContent='That’s not it. Try again.';}
   else if(a==='saveprizes'){var out=[];[].forEach.call(document.querySelectorAll('#ed .edit'),function(r){var i=r.querySelectorAll('input'),n=i[0].value.trim(),p=Math.round(+i[1].value);if(n&&p>0)out.push({n:n,p:p});});out.sort(function(x,y){return x.p-y.p;});S.prizes=out;save();grownPage();document.getElementById('msg').textContent='Prizes saved.';}
   else if(a==='bonus'){bones(25);b.textContent='Given! Max has '+S.bones;}
-  else if(a==='reset'){if(b.dataset.sure){try{localStorage.removeItem(KEY);}catch(e){}location.hash='';location.reload();}else{b.dataset.sure=1;b.textContent='Tap again to erase it all';}}
+  else if(a==='reset'){if(b.dataset.sure){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-spare');}catch(e){}location.hash='';location.reload();}else{b.dataset.sure=1;b.textContent='Tap again to erase it all';}}
 }
 S.rank=Math.max(S.rank,0);
 route();

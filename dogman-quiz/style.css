@@ -47,7 +47,7 @@ p{margin:0}
 .pips i{width:13px;height:13px;border-radius:50%;border:3px solid var(--ink);background:#fff;margin:0 1.5px}
 .pips i.on{background:var(--yel)}
 .book.done:after{content:"";position:absolute;left:3px;top:3px;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z' fill='%23ffd21f' stroke='%2316130f' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:16px;margin-top:8px}
+.posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:16px;margin-top:8px}
 .poster{background:var(--paper);border:4px solid var(--ink);border-radius:14px;padding:14px 14px 12px;text-align:left}
 .poster .ic{width:52px;height:52px;float:right;margin:-2px -2px 4px 8px}
 .poster h3{font-size:22px;margin-bottom:4px}
@@ -142,3 +142,13 @@ textarea{width:100%;min-height:150px;border:4px solid var(--ink);border-radius:1
  .stk{grid-template-columns:repeat(3,minmax(0,1fr))}.stk .disc{width:78px;height:78px}.pill{padding:4px 11px;font-size:16px}.pill.bones{font-size:19px}.pill+.pill{margin-left:6px}.page h1{font-size:28px}.row{flex-wrap:wrap}.row .grow{flex:1 1 60%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bit{display:none}}
 @media print{body{background:#fff}.bar,.go,.link,.side{display:none!important}.page{border:0}}
+
+/* singing */
+.ear{height:26px;border:4px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden;margin-top:12px;max-width:460px}
+.ear i{display:block;height:100%;width:0;background:var(--grn);transition:width .25s}
+.fld.kw{max-width:none;margin:4px 0 14px;font-size:17px}
+/* poems */
+.verse{font-size:26px;line-height:1.55;margin:0 0 18px;padding:4px 0 4px 18px;border-left:8px solid #f0432b}
+.verse b{background:var(--yel);padding:0 8px;border-radius:6px}
+.gap{display:inline-block;width:120px;border-bottom:5px solid var(--ink);height:.9em}
+@media(max-width:720px){.verse{font-size:21px;padding-left:12px}.gap{width:86px}}
