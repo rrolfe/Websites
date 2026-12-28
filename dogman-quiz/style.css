@@ -152,3 +152,18 @@ textarea{width:100%;min-height:150px;border:4px solid var(--ink);border-radius:1
 .verse b{background:var(--yel);padding:0 8px;border-radius:6px}
 .gap{display:inline-block;width:120px;border-bottom:5px solid var(--ink);height:.9em}
 @media(max-width:720px){.verse{font-size:21px;padding-left:12px}.gap{width:86px}}
+
+/* talking and Round 2 */
+.go.talk .ic{width:1.3em;height:1.3em;margin-right:8px}
+.go.talk.on{background:#ffb3a3}
+.help.talkmsg{margin:8px 0 0;font-weight:700}
+textarea.short{min-height:110px}
+.fld.wr{max-width:none;font-size:24px;min-height:62px;display:block}
+.mask{font-size:30px;font-weight:700;letter-spacing:2px;margin-bottom:12px}
+.big-a{font-weight:700;font-size:24px!important;background:var(--yel);border:3px solid var(--ink);border-radius:10px;padding:6px 14px;display:inline-block;margin:4px 0 8px}
+.after .big-a+p{margin-top:2px}
+.after .go{margin-top:14px}
+.r2{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:8px;font-weight:700;font-size:13px;line-height:1;padding:4px 7px;margin-bottom:-4px;white-space:nowrap}
+.r2.gold{background:var(--yel)}
+.stk .gold .disc{box-shadow:0 0 0 7px var(--yel),0 0 0 10px var(--ink)}
+.stk .gold span:last-child{color:var(--ink)}
